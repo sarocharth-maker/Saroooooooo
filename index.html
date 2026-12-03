@@ -78,6 +78,20 @@
       <button id="tab-sent" class="px-4 py-2 rounded-lg font-medium bg-white text-slate-600 hover:bg-slate-50 transition">งานที่ฉันสั่งคนอื่น</button>
     </div>
 
+    <!-- ตัวกรองหมวดวันที่มอบหมาย -->
+    <div class="bg-white p-3.5 rounded-xl shadow-sm mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-2 text-sm font-medium text-slate-700">
+        <span>หมวดวันที่ส่งงาน:</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="filter-date-select" class="px-3 py-1.5 text-sm border rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <option value="all">ทุกวันที่ (ทั้งหมด)</option>
+        </select>
+        <input type="date" id="filter-date-picker" class="px-3 py-1.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <button type="button" id="clear-date-filter" class="text-xs px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition">ล้างตัวกรอง</button>
+      </div>
+    </div>
+
     <!-- รายการงาน -->
     <div id="task-list" class="space-y-3"></div>
   </div>
@@ -112,7 +126,7 @@
     import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
     import { getFirestore, collection, addDoc, getDocs, onSnapshot, doc, updateDoc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
-const firebaseConfig = {
+    const firebaseConfig = {
   apiKey: "AIzaSyAbf1AJL8CP3aRPjAEOkyJkRedxlf15J34",
   authDomain: "tracking-system-800f1.firebaseapp.com",
   projectId: "tracking-system-800f1",
@@ -121,6 +135,7 @@ const firebaseConfig = {
   appId: "1:463596937773:web:c070353908bf3b522f8ea4",
   measurementId: "G-G3QQ1P574R"
 };
+
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
@@ -129,6 +144,7 @@ const firebaseConfig = {
     let usersMap = {};
     let allTasks = [];
     let currentTab = 'received';
+    let selectedDateFilter = 'all'; // 'all' หรือ 'YYYY-MM-DD'
 
     // ตรวจสอบสถานะการ Login
     onAuthStateChanged(auth, async (user) => {
@@ -177,7 +193,7 @@ const firebaseConfig = {
       });
     }
 
-    // บันทึกงานใหม่ (เพิ่ม project และ houseModel)
+    // บันทึกงานใหม่
     document.getElementById('task-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const title = document.getElementById('task-title').value;
@@ -209,19 +225,102 @@ const firebaseConfig = {
       const q = query(collection(db, "tasks"), orderBy("createdAt", "desc"));
       onSnapshot(q, (snapshot) => {
         allTasks = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        updateDateFilterOptions();
         renderTasks();
       });
     }
+
+    // แปลง Firestore Timestamp เป็น key วันที่ YYYY-MM-DD (เวลาท้องถิ่น)
+    function getLocalDateKey(timestamp) {
+      if (!timestamp || !timestamp.toDate) return '';
+      const d = timestamp.toDate();
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    // แปลง Firestore Timestamp เป็นวันและเวลาอ่านง่าย เช่น 03/12/2026 เวลา 08:45 น.
+    function formatAssignedDateTime(timestamp) {
+      if (!timestamp || !timestamp.toDate) return 'กำลังบันทึกเวลา...';
+      const d = timestamp.toDate();
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const yyyy = d.getFullYear();
+      const hh = String(d.getHours()).padStart(2, '0');
+      const min = String(d.getMinutes()).padStart(2, '0');
+      return `${dd}/${mm}/${yyyy} เวลา ${hh}:${min} น.`;
+    }
+
+    // แปลงวันที่ YYYY-MM-DD เป็น DD/MM/YYYY
+    function formatDateTH(dateStr) {
+      if (!dateStr) return '-';
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return dateStr;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    // อัปเดตตัวเลือกหมวดวันที่ใน Dropdown ตามงานในแท็บปัจจุบัน
+    function updateDateFilterOptions() {
+      const selectEl = document.getElementById('filter-date-select');
+      const tabTasks = allTasks.filter(t =>
+        currentTab === 'received' ? t.assignedToEmail === currentUser.email : t.assignedByEmail === currentUser.email
+      );
+
+      const dateCounts = {};
+      tabTasks.forEach(t => {
+        const key = getLocalDateKey(t.createdAt);
+        if (key) {
+          dateCounts[key] = (dateCounts[key] || 0) + 1;
+        }
+      });
+
+      const sortedDates = Object.keys(dateCounts).sort((a, b) => b.localeCompare(a));
+
+      selectEl.innerHTML = `<option value="all">ทุกวันที่ (${tabTasks.length} งาน)</option>`;
+      sortedDates.forEach(dateKey => {
+        const opt = document.createElement('option');
+        opt.value = dateKey;
+        opt.textContent = `${formatDateTH(dateKey)} (${dateCounts[dateKey]} งาน)`;
+        selectEl.appendChild(opt);
+      });
+
+      if (selectedDateFilter !== 'all' && !sortedDates.includes(selectedDateFilter)) {
+        // ยังคงเก็บค่าไว้เผื่อเลือกจาก date picker
+      }
+      selectEl.value = sortedDates.includes(selectedDateFilter) ? selectedDateFilter : 'all';
+    }
+
+    // เหตุการณ์เปลี่ยนตัวกรองวันที่
+    document.getElementById('filter-date-select').addEventListener('change', (e) => {
+      selectedDateFilter = e.target.value;
+      document.getElementById('filter-date-picker').value = selectedDateFilter === 'all' ? '' : selectedDateFilter;
+      renderTasks();
+    });
+
+    document.getElementById('filter-date-picker').addEventListener('change', (e) => {
+      selectedDateFilter = e.target.value || 'all';
+      renderTasks();
+    });
+
+    document.getElementById('clear-date-filter').addEventListener('click', () => {
+      selectedDateFilter = 'all';
+      document.getElementById('filter-date-select').value = 'all';
+      document.getElementById('filter-date-picker').value = '';
+      renderTasks();
+    });
 
     // สลับแท็บ
     document.getElementById('tab-received').addEventListener('click', () => {
       currentTab = 'received';
       updateTabUI();
+      updateDateFilterOptions();
       renderTasks();
     });
     document.getElementById('tab-sent').addEventListener('click', () => {
       currentTab = 'sent';
       updateTabUI();
+      updateDateFilterOptions();
       renderTasks();
     });
 
@@ -237,25 +336,22 @@ const firebaseConfig = {
       }
     }
 
-    // แปลงวันที่ YYYY-MM-DD เป็น DD/MM/YYYY
-    function formatDateTH(dateStr) {
-      if (!dateStr) return '-';
-      const parts = dateStr.split('-');
-      if (parts.length !== 3) return dateStr;
-      return `${parts[2]}/${parts[1]}/${parts[0]}`;
-    }
-
     // แสดงรายการงานบนหน้าจอ
     function renderTasks() {
       const listEl = document.getElementById('task-list');
       listEl.innerHTML = '';
 
-      const filtered = allTasks.filter(t => 
-        currentTab === 'received' ? t.assignedToEmail === currentUser.email : t.assignedByEmail === currentUser.email
-      );
+      const filtered = allTasks.filter(t => {
+        const matchTab = currentTab === 'received' ? t.assignedToEmail === currentUser.email : t.assignedByEmail === currentUser.email;
+        if (!matchTab) return false;
+        if (selectedDateFilter !== 'all') {
+          return getLocalDateKey(t.createdAt) === selectedDateFilter;
+        }
+        return true;
+      });
 
       if (filtered.length === 0) {
-        listEl.innerHTML = '<div class="bg-white p-6 rounded-xl text-center text-slate-400">ไม่มีรายการงานในหมวดนี้</div>';
+        listEl.innerHTML = '<div class="bg-white p-6 rounded-xl text-center text-slate-400">ไม่มีรายการงานในหมวดหรือวันที่ที่เลือก</div>';
         return;
       }
 
@@ -263,8 +359,7 @@ const firebaseConfig = {
         const isDone = task.status === 'done';
         const card = document.createElement('div');
         card.className = `bg-white p-4 rounded-xl shadow-sm border-l-4 ${isDone ? 'border-emerald-500' : 'border-amber-400'} flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4`;
-        
-        // กล่องแสดงข้อมูลโครงการและแบบบ้าน
+
         const projectInfoHtml = `
           <div class="flex flex-wrap gap-2 mt-1.5">
             <span class="text-xs bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-md border border-slate-200">
@@ -276,7 +371,6 @@ const firebaseConfig = {
           </div>
         `;
 
-        // กล่องแสดงผลการแจ้งจบงาน (แสดงเมื่อสถานะเป็นเสร็จแล้ว)
         const completionInfoHtml = isDone ? `
           <div class="mt-2.5 p-2.5 bg-emerald-50/80 border border-emerald-200 rounded-lg text-xs text-emerald-900">
             <div><strong>วันที่เสร็จ:</strong> ${formatDateTH(task.completedDate)}</div>
@@ -284,7 +378,6 @@ const firebaseConfig = {
           </div>
         ` : '';
 
-        // ปุ่มดำเนินการ: แสดงเฉพาะแท็บ "งานที่ได้รับมอบหมาย" เท่านั้น
         let actionButtonHtml = '';
         if (currentTab === 'received') {
           if (isDone) {
@@ -313,9 +406,10 @@ const firebaseConfig = {
             ${projectInfoHtml}
             <p class="text-sm text-slate-600 mt-1.5">${task.detail || '-'}</p>
             ${completionInfoHtml}
-            <p class="text-xs text-slate-400 mt-2">
-              ${currentTab === 'received' ? `สั่งโดย: ${task.assignedByName}` : `ส่งให้: ${task.assignedToName}`}
-            </p>
+            <div class="text-xs text-slate-400 mt-2 flex flex-wrap gap-x-4 gap-y-1">
+              <span>${currentTab === 'received' ? `สั่งโดย: ${task.assignedByName}` : `ส่งให้: ${task.assignedToName}`}</span>
+              <span>ส่งเมื่อ: ${formatAssignedDateTime(task.createdAt)}</span>
+            </div>
           </div>
           ${actionButtonHtml}
         `;
@@ -330,8 +424,7 @@ const firebaseConfig = {
 
       document.getElementById('modal-task-id').value = taskId;
       document.getElementById('modal-task-title').textContent = `งาน: ${task.title} (${task.project || '-'} / ${task.houseModel || '-'})`;
-      
-      // ตั้งค่าเริ่มต้นวันที่เป็นวันปัจจุบัน
+
       const today = new Date().toISOString().split('T')[0];
       document.getElementById('modal-complete-date').value = today;
       document.getElementById('modal-complete-note').value = '';
@@ -339,12 +432,10 @@ const firebaseConfig = {
       document.getElementById('complete-modal').classList.remove('hidden');
     };
 
-    // ปิดหน้าต่าง Modal
     document.getElementById('close-modal-btn').addEventListener('click', () => {
       document.getElementById('complete-modal').classList.add('hidden');
     });
 
-    // บันทึกการแจ้งจบงานลง Firestore
     document.getElementById('complete-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const taskId = document.getElementById('modal-task-id').value;
@@ -360,7 +451,6 @@ const firebaseConfig = {
       document.getElementById('complete-modal').classList.add('hidden');
     });
 
-    // ยกเลิกสถานะเสร็จแล้ว (กลับเป็นยังไม่เสร็จ)
     window.revertToPending = async (taskId) => {
       if (!confirm('ต้องการเปลี่ยนสถานะงานนี้กลับเป็น "ยังไม่เสร็จ" ใช่หรือไม่?')) return;
       await updateDoc(doc(db, "tasks", taskId), {
