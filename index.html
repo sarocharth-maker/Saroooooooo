@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบแจ้งงานและติดตามสถานะ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style> body { font-family: 'Prompt', sans-serif; } </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+
+  <!-- หน้าจอ Login -->
+  <div id="login-section" class="flex items-center justify-center min-h-screen p-4">
+    <div class="bg-white p-8 rounded-2xl shadow-md w-full max-w-sm">
+      <h1 class="text-2xl font-semibold text-center mb-6 text-slate-800">เข้าสู่ระบบแจ้งงาน</h1>
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium mb-1">อีเมล</label>
+          <input type="email" id="login-email" required class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">รหัสผ่าน</label>
+          <input type="password" id="login-password" required class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        <p id="login-error" class="text-red-500 text-sm hidden">อีเมลหรือรหัสผ่านไม่ถูกต้อง</p>
+        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 rounded-lg transition">เข้าสู่ระบบ</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- หน้าจอหลักหลัง Login -->
+  <div id="app-section" class="hidden max-w-4xl mx-auto p-4 sm:p-6">
+    <!-- แถบด้านบน -->
+    <header class="bg-white p-4 rounded-xl shadow-sm flex justify-between items-center mb-6">
+      <div>
+        <h2 class="font-semibold text-lg">ระบบติดตามงานทีม</h2>
+        <p class="text-sm text-slate-500">ผู้ใช้งาน: <span id="current-user-email" class="font-medium text-slate-700"></span></p>
+      </div>
+      <button id="logout-btn" class="text-sm bg-slate-200 hover:bg-slate-300 px-4 py-2 rounded-lg transition">ออกจากระบบ</button>
+    </header>
+
+    <!-- ฟอร์มสั่งงานใหม่ -->
+    <div class="bg-white p-5 rounded-xl shadow-sm mb-6">
+      <h3 class="font-semibold text-md mb-4 text-blue-600">+ มอบหมายงานใหม่</h3>
+      <form id="task-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium mb-1">หัวข้องาน <span class="text-red-500">*</span></label>
+          <input type="text" id="task-title" required placeholder="เช่น ถอดปริมาณงาน / เช็กแบบแปลน" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">ส่งให้ใคร (เลือกผู้รับงาน) <span class="text-red-500">*</span></label>
+          <select id="task-assignee" required class="w-full px-3 py-2 border rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="">กำลังโหลดรายชื่อ...</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">โครงการ <span class="text-red-500">*</span></label>
+          <input type="text" id="task-project" required placeholder="ระบุชื่อหรือรหัสโครงการ" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">แบบบ้าน <span class="text-red-500">*</span></label>
+          <input type="text" id="task-house-model" required placeholder="ระบุรุ่นหรือแบบบ้าน" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-sm font-medium mb-1">รายละเอียดเพิ่มเติม</label>
+          <input type="text" id="task-detail" placeholder="ระบุรายละเอียดหรือกำหนดส่ง..." class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        <div class="sm:col-span-2 flex justify-end">
+          <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition">ส่งงาน</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- แท็บสลับดูงาน -->
+    <div class="flex gap-2 mb-4">
+      <button id="tab-received" class="px-4 py-2 rounded-lg font-medium bg-blue-600 text-white transition">งานที่ได้รับมอบหมาย</button>
+      <button id="tab-sent" class="px-4 py-2 rounded-lg font-medium bg-white text-slate-600 hover:bg-slate-50 transition">งานที่ฉันสั่งคนอื่น</button>
+    </div>
+
+    <!-- รายการงาน -->
+    <div id="task-list" class="space-y-3"></div>
+  </div>
+
+  <!-- หน้าต่าง Modal สำหรับกรอกข้อมูลแจ้งจบงาน -->
+  <div id="complete-modal" class="hidden fixed inset-0 bg-slate-900/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl shadow-lg w-full max-w-md p-6">
+      <h3 class="text-lg font-semibold text-slate-800 mb-1">บันทึกการแจ้งจบงาน</h3>
+      <p id="modal-task-title" class="text-sm text-blue-600 font-medium mb-4"></p>
+      
+      <form id="complete-form" class="space-y-4">
+        <input type="hidden" id="modal-task-id">
+        <div>
+          <label class="block text-sm font-medium mb-1">วันที่เสร็จงาน <span class="text-red-500">*</span></label>
+          <input type="date" id="modal-complete-date" required class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">คำอธิบาย / รายละเอียดงานที่ทำเสร็จ <span class="text-red-500">*</span></label>
+          <textarea id="modal-complete-note" rows="3" required placeholder="อธิบายสรุปผลลัพธ์ หรือจุดที่ดำเนินการเรียบร้อยแล้ว..." class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="close-modal-btn" class="px-4 py-2 rounded-lg text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-600 transition">ยกเลิก</button>
+          <button type="submit" class="px-5 py-2 rounded-lg text-sm font-medium bg-emerald-600 hover:bg-emerald-700 text-white transition">ยืนยันเสร็จสิ้น</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- เชื่อมต่อ Firebase SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import { getFirestore, collection, addDoc, getDocs, onSnapshot, doc, updateDoc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAbf1AJL8CP3aRPjAEOkyJkRedxlf15J34",
+  authDomain: "tracking-system-800f1.firebaseapp.com",
+  projectId: "tracking-system-800f1",
+  storageBucket: "tracking-system-800f1.firebasestorage.app",
+  messagingSenderId: "463596937773",
+  appId: "1:463596937773:web:c070353908bf3b522f8ea4",
+  measurementId: "G-G3QQ1P574R"
+};
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentUser = null;
+    let usersMap = {};
+    let allTasks = [];
+    let currentTab = 'received';
+
+    // ตรวจสอบสถานะการ Login
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        currentUser = user;
+        document.getElementById('login-section').classList.add('hidden');
+        document.getElementById('app-section').classList.remove('hidden');
+        document.getElementById('current-user-email').textContent = user.email;
+        await loadUsers();
+        listenToTasks();
+      } else {
+        currentUser = null;
+        document.getElementById('login-section').classList.remove('hidden');
+        document.getElementById('app-section').classList.add('hidden');
+      }
+    });
+
+    // จัดการฟอร์ม Login
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value;
+      const pass = document.getElementById('login-password').value;
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        document.getElementById('login-error').classList.add('hidden');
+      } catch (err) {
+        document.getElementById('login-error').classList.remove('hidden');
+      }
+    });
+
+    // ออกจากระบบ
+    document.getElementById('logout-btn').addEventListener('click', () => signOut(auth));
+
+    // โหลดรายชื่อผู้ใช้จาก Collection 'users' มาใส่ Dropdown
+    async function loadUsers() {
+      const select = document.getElementById('task-assignee');
+      select.innerHTML = '<option value="">-- เลือกผู้รับงาน --</option>';
+      const snapshot = await getDocs(collection(db, "users"));
+      snapshot.forEach(docSnap => {
+        const data = docSnap.data();
+        usersMap[data.email] = data.name;
+        const opt = document.createElement('option');
+        opt.value = data.email;
+        opt.textContent = `${data.name} (${data.email})`;
+        select.appendChild(opt);
+      });
+    }
+
+    // บันทึกงานใหม่ (เพิ่ม project และ houseModel)
+    document.getElementById('task-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = document.getElementById('task-title').value;
+      const project = document.getElementById('task-project').value;
+      const houseModel = document.getElementById('task-house-model').value;
+      const detail = document.getElementById('task-detail').value;
+      const toEmail = document.getElementById('task-assignee').value;
+
+      await addDoc(collection(db, "tasks"), {
+        title,
+        project,
+        houseModel,
+        detail,
+        assignedByEmail: currentUser.email,
+        assignedByName: usersMap[currentUser.email] || currentUser.email,
+        assignedToEmail: toEmail,
+        assignedToName: usersMap[toEmail] || toEmail,
+        status: 'pending',
+        completedDate: '',
+        completedNote: '',
+        createdAt: serverTimestamp()
+      });
+
+      document.getElementById('task-form').reset();
+    });
+
+    // ดึงข้อมูลงานแบบ Real-time
+    function listenToTasks() {
+      const q = query(collection(db, "tasks"), orderBy("createdAt", "desc"));
+      onSnapshot(q, (snapshot) => {
+        allTasks = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderTasks();
+      });
+    }
+
+    // สลับแท็บ
+    document.getElementById('tab-received').addEventListener('click', () => {
+      currentTab = 'received';
+      updateTabUI();
+      renderTasks();
+    });
+    document.getElementById('tab-sent').addEventListener('click', () => {
+      currentTab = 'sent';
+      updateTabUI();
+      renderTasks();
+    });
+
+    function updateTabUI() {
+      const btnRec = document.getElementById('tab-received');
+      const btnSent = document.getElementById('tab-sent');
+      if (currentTab === 'received') {
+        btnRec.className = "px-4 py-2 rounded-lg font-medium bg-blue-600 text-white transition";
+        btnSent.className = "px-4 py-2 rounded-lg font-medium bg-white text-slate-600 hover:bg-slate-50 transition";
+      } else {
+        btnSent.className = "px-4 py-2 rounded-lg font-medium bg-blue-600 text-white transition";
+        btnRec.className = "px-4 py-2 rounded-lg font-medium bg-white text-slate-600 hover:bg-slate-50 transition";
+      }
+    }
+
+    // แปลงวันที่ YYYY-MM-DD เป็น DD/MM/YYYY
+    function formatDateTH(dateStr) {
+      if (!dateStr) return '-';
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return dateStr;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    // แสดงรายการงานบนหน้าจอ
+    function renderTasks() {
+      const listEl = document.getElementById('task-list');
+      listEl.innerHTML = '';
+
+      const filtered = allTasks.filter(t => 
+        currentTab === 'received' ? t.assignedToEmail === currentUser.email : t.assignedByEmail === currentUser.email
+      );
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="bg-white p-6 rounded-xl text-center text-slate-400">ไม่มีรายการงานในหมวดนี้</div>';
+        return;
+      }
+
+      filtered.forEach(task => {
+        const isDone = task.status === 'done';
+        const card = document.createElement('div');
+        card.className = `bg-white p-4 rounded-xl shadow-sm border-l-4 ${isDone ? 'border-emerald-500' : 'border-amber-400'} flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4`;
+        
+        // กล่องแสดงข้อมูลโครงการและแบบบ้าน
+        const projectInfoHtml = `
+          <div class="flex flex-wrap gap-2 mt-1.5">
+            <span class="text-xs bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-md border border-slate-200">
+              โครงการ: <strong>${task.project || '-'}</strong>
+            </span>
+            <span class="text-xs bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-md border border-slate-200">
+              แบบบ้าน: <strong>${task.houseModel || '-'}</strong>
+            </span>
+          </div>
+        `;
+
+        // กล่องแสดงผลการแจ้งจบงาน (แสดงเมื่อสถานะเป็นเสร็จแล้ว)
+        const completionInfoHtml = isDone ? `
+          <div class="mt-2.5 p-2.5 bg-emerald-50/80 border border-emerald-200 rounded-lg text-xs text-emerald-900">
+            <div><strong>วันที่เสร็จ:</strong> ${formatDateTH(task.completedDate)}</div>
+            <div class="mt-0.5"><strong>รายละเอียดการจบงาน:</strong> ${task.completedNote || '-'}</div>
+          </div>
+        ` : '';
+
+        // ปุ่มดำเนินการ: แสดงเฉพาะแท็บ "งานที่ได้รับมอบหมาย" เท่านั้น
+        let actionButtonHtml = '';
+        if (currentTab === 'received') {
+          if (isDone) {
+            actionButtonHtml = `
+              <button onclick="revertToPending('${task.id}')" class="px-4 py-2 rounded-lg text-sm font-medium border border-slate-300 text-slate-600 hover:bg-slate-100 transition shrink-0">
+                ยกเลิกสถานะเสร็จแล้ว
+              </button>
+            `;
+          } else {
+            actionButtonHtml = `
+              <button onclick="openCompleteModal('${task.id}')" class="px-4 py-2 rounded-lg text-sm font-medium bg-emerald-600 text-white hover:bg-emerald-700 transition shrink-0">
+                ✓ แจ้งจบงาน
+              </button>
+            `;
+          }
+        }
+
+        card.innerHTML = `
+          <div class="flex-1 w-full">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs px-2.5 py-0.5 rounded-full font-medium ${isDone ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+                ${isDone ? 'เสร็จแล้ว' : 'ยังไม่เสร็จ'}
+              </span>
+              <h4 class="font-semibold text-base ${isDone ? 'text-slate-600' : 'text-slate-800'}">${task.title}</h4>
+            </div>
+            ${projectInfoHtml}
+            <p class="text-sm text-slate-600 mt-1.5">${task.detail || '-'}</p>
+            ${completionInfoHtml}
+            <p class="text-xs text-slate-400 mt-2">
+              ${currentTab === 'received' ? `สั่งโดย: ${task.assignedByName}` : `ส่งให้: ${task.assignedToName}`}
+            </p>
+          </div>
+          ${actionButtonHtml}
+        `;
+        listEl.appendChild(card);
+      });
+    }
+
+    // เปิดหน้าต่าง Modal แจ้งจบงาน
+    window.openCompleteModal = (taskId) => {
+      const task = allTasks.find(t => t.id === taskId);
+      if (!task) return;
+
+      document.getElementById('modal-task-id').value = taskId;
+      document.getElementById('modal-task-title').textContent = `งาน: ${task.title} (${task.project || '-'} / ${task.houseModel || '-'})`;
+      
+      // ตั้งค่าเริ่มต้นวันที่เป็นวันปัจจุบัน
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('modal-complete-date').value = today;
+      document.getElementById('modal-complete-note').value = '';
+
+      document.getElementById('complete-modal').classList.remove('hidden');
+    };
+
+    // ปิดหน้าต่าง Modal
+    document.getElementById('close-modal-btn').addEventListener('click', () => {
+      document.getElementById('complete-modal').classList.add('hidden');
+    });
+
+    // บันทึกการแจ้งจบงานลง Firestore
+    document.getElementById('complete-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const taskId = document.getElementById('modal-task-id').value;
+      const completedDate = document.getElementById('modal-complete-date').value;
+      const completedNote = document.getElementById('modal-complete-note').value;
+
+      await updateDoc(doc(db, "tasks", taskId), {
+        status: 'done',
+        completedDate,
+        completedNote
+      });
+
+      document.getElementById('complete-modal').classList.add('hidden');
+    });
+
+    // ยกเลิกสถานะเสร็จแล้ว (กลับเป็นยังไม่เสร็จ)
+    window.revertToPending = async (taskId) => {
+      if (!confirm('ต้องการเปลี่ยนสถานะงานนี้กลับเป็น "ยังไม่เสร็จ" ใช่หรือไม่?')) return;
+      await updateDoc(doc(db, "tasks", taskId), {
+        status: 'pending',
+        completedDate: '',
+        completedNote: ''
+      });
+    };
+  </script>
+</body>
+</html>
