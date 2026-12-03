@@ -63,11 +63,25 @@
           <input type="text" id="task-house-model" required placeholder="ระบุรุ่นหรือแบบบ้าน" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
         </div>
         <div class="sm:col-span-2">
+          <label class="block text-sm font-medium mb-1">ที่อยู่ไฟล์ / โฟลเดอร์ (แจ้งตำแหน่งไฟล์ให้ผู้รับงาน)</label>
+          <input type="text" id="task-file-path" placeholder="เช่น N:\Engineer_Estimate\... หรือลิงก์โฟลเดอร์งาน" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        <div class="sm:col-span-2">
           <label class="block text-sm font-medium mb-1">รายละเอียดเพิ่มเติม</label>
           <input type="text" id="task-detail" placeholder="ระบุรายละเอียดหรือกำหนดส่ง..." class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
         </div>
+        <div class="sm:col-span-2">
+          <label class="block text-sm font-medium mb-1">แนบรูปภาพประกอบ / ตำแหน่งไฟล์</label>
+          <div class="flex flex-wrap items-center gap-3">
+            <input type="file" id="task-image-input" accept="image/*" class="text-sm text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+            <button type="button" id="clear-image-btn" class="hidden text-xs px-2.5 py-1 rounded-md bg-rose-50 text-rose-600 hover:bg-rose-100 transition">ลบรูปที่เลือก</button>
+          </div>
+          <div id="image-preview-box" class="hidden mt-2.5">
+            <img id="image-preview" src="" alt="ตัวอย่างรูปภาพ" class="max-h-40 rounded-lg border border-slate-200 object-contain bg-slate-50">
+          </div>
+        </div>
         <div class="sm:col-span-2 flex justify-end">
-          <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition">ส่งงาน</button>
+          <button type="submit" id="submit-task-btn" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition">ส่งงาน</button>
         </div>
       </form>
     </div>
@@ -101,7 +115,7 @@
     <div class="bg-white rounded-2xl shadow-lg w-full max-w-md p-6">
       <h3 class="text-lg font-semibold text-slate-800 mb-1">บันทึกการแจ้งจบงาน</h3>
       <p id="modal-task-title" class="text-sm text-blue-600 font-medium mb-4"></p>
-      
+
       <form id="complete-form" class="space-y-4">
         <input type="hidden" id="modal-task-id">
         <div>
@@ -120,11 +134,22 @@
     </div>
   </div>
 
+  <!-- หน้าต่าง Modal ดูรูปภาพขยายเต็ม -->
+  <div id="image-lightbox" class="hidden fixed inset-0 bg-slate-950/80 flex items-center justify-center p-4 z-50" onclick="closeImageLightbox()">
+    <div class="bg-white rounded-2xl max-w-3xl w-full p-4 shadow-xl" onclick="event.stopPropagation()">
+      <div class="flex justify-between items-center mb-3">
+        <span id="lightbox-caption" class="text-sm font-medium text-slate-700 truncate pr-4"></span>
+        <button type="button" onclick="closeImageLightbox()" class="text-sm px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">ปิด</button>
+      </div>
+      <img id="lightbox-img" src="" alt="รูปภาพแนบ" class="w-full max-h-[75vh] object-contain rounded-lg bg-slate-50">
+    </div>
+  </div>
+
   <!-- เชื่อมต่อ Firebase SDK -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-    import { getFirestore, collection, addDoc, getDocs, onSnapshot, doc, updateDoc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, getDocs, onSnapshot, doc, updateDoc, deleteDoc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
     const firebaseConfig = {
   apiKey: "AIzaSyAbf1AJL8CP3aRPjAEOkyJkRedxlf15J34",
@@ -144,7 +169,9 @@
     let usersMap = {};
     let allTasks = [];
     let currentTab = 'received';
-    let selectedDateFilter = 'all'; // 'all' หรือ 'YYYY-MM-DD'
+    let selectedDateFilter = 'all';
+    let attachedImageBase64 = '';
+    let attachedImageName = '';
 
     // ตรวจสอบสถานะการ Login
     onAuthStateChanged(auth, async (user) => {
@@ -193,31 +220,102 @@
       });
     }
 
+    // ย่อรูปภาพก่อนแปลงเป็น Base64 เพื่อไม่ให้เอกสาร Firestore เกินขนาด
+    function compressImageToBase64(file, maxWidth = 960, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxWidth) {
+              h = Math.round((h * maxWidth) / w);
+              w = maxWidth;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    const imageInputEl = document.getElementById('task-image-input');
+    const clearImageBtn = document.getElementById('clear-image-btn');
+    const previewBoxEl = document.getElementById('image-preview-box');
+    const previewImgEl = document.getElementById('image-preview');
+
+    imageInputEl.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) {
+        resetImageAttachment();
+        return;
+      }
+      attachedImageName = file.name;
+      attachedImageBase64 = await compressImageToBase64(file);
+      previewImgEl.src = attachedImageBase64;
+      previewBoxEl.classList.remove('hidden');
+      clearImageBtn.classList.remove('hidden');
+    });
+
+    function resetImageAttachment() {
+      attachedImageBase64 = '';
+      attachedImageName = '';
+      imageInputEl.value = '';
+      previewImgEl.src = '';
+      previewBoxEl.classList.add('hidden');
+      clearImageBtn.classList.add('hidden');
+    }
+
+    clearImageBtn.addEventListener('click', resetImageAttachment);
+
     // บันทึกงานใหม่
     document.getElementById('task-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const title = document.getElementById('task-title').value;
-      const project = document.getElementById('task-project').value;
-      const houseModel = document.getElementById('task-house-model').value;
-      const detail = document.getElementById('task-detail').value;
-      const toEmail = document.getElementById('task-assignee').value;
+      const submitBtn = document.getElementById('submit-task-btn');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'กำลังส่ง...';
 
-      await addDoc(collection(db, "tasks"), {
-        title,
-        project,
-        houseModel,
-        detail,
-        assignedByEmail: currentUser.email,
-        assignedByName: usersMap[currentUser.email] || currentUser.email,
-        assignedToEmail: toEmail,
-        assignedToName: usersMap[toEmail] || toEmail,
-        status: 'pending',
-        completedDate: '',
-        completedNote: '',
-        createdAt: serverTimestamp()
-      });
+      try {
+        const title = document.getElementById('task-title').value;
+        const project = document.getElementById('task-project').value;
+        const houseModel = document.getElementById('task-house-model').value;
+        const filePath = document.getElementById('task-file-path').value.trim();
+        const detail = document.getElementById('task-detail').value;
+        const toEmail = document.getElementById('task-assignee').value;
 
-      document.getElementById('task-form').reset();
+        await addDoc(collection(db, "tasks"), {
+          title,
+          project,
+          houseModel,
+          filePath,
+          detail,
+          imageBase64: attachedImageBase64,
+          imageName: attachedImageName,
+          assignedByEmail: currentUser.email,
+          assignedByName: usersMap[currentUser.email] || currentUser.email,
+          assignedToEmail: toEmail,
+          assignedToName: usersMap[toEmail] || toEmail,
+          status: 'pending',
+          completedDate: '',
+          completedNote: '',
+          createdAt: serverTimestamp()
+        });
+
+        document.getElementById('task-form').reset();
+        resetImageAttachment();
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'ส่งงาน';
+      }
     });
 
     // ดึงข้อมูลงานแบบ Real-time
@@ -240,7 +338,7 @@
       return `${yyyy}-${mm}-${dd}`;
     }
 
-    // แปลง Firestore Timestamp เป็นวันและเวลาอ่านง่าย เช่น 03/12/2026 เวลา 08:45 น.
+    // แปลง Firestore Timestamp เป็นวันและเวลาอ่านง่าย
     function formatAssignedDateTime(timestamp) {
       if (!timestamp || !timestamp.toDate) return 'กำลังบันทึกเวลา...';
       const d = timestamp.toDate();
@@ -260,7 +358,7 @@
       return `${parts[2]}/${parts[1]}/${parts[0]}`;
     }
 
-    // อัปเดตตัวเลือกหมวดวันที่ใน Dropdown ตามงานในแท็บปัจจุบัน
+    // อัปเดตตัวเลือกหมวดวันที่ใน Dropdown
     function updateDateFilterOptions() {
       const selectEl = document.getElementById('filter-date-select');
       const tabTasks = allTasks.filter(t =>
@@ -285,13 +383,9 @@
         selectEl.appendChild(opt);
       });
 
-      if (selectedDateFilter !== 'all' && !sortedDates.includes(selectedDateFilter)) {
-        // ยังคงเก็บค่าไว้เผื่อเลือกจาก date picker
-      }
       selectEl.value = sortedDates.includes(selectedDateFilter) ? selectedDateFilter : 'all';
     }
 
-    // เหตุการณ์เปลี่ยนตัวกรองวันที่
     document.getElementById('filter-date-select').addEventListener('change', (e) => {
       selectedDateFilter = e.target.value;
       document.getElementById('filter-date-picker').value = selectedDateFilter === 'all' ? '' : selectedDateFilter;
@@ -336,6 +430,14 @@
       }
     }
 
+    function escapeHtml(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
     // แสดงรายการงานบนหน้าจอ
     function renderTasks() {
       const listEl = document.getElementById('task-list');
@@ -357,42 +459,67 @@
 
       filtered.forEach(task => {
         const isDone = task.status === 'done';
+        const isOwner = task.assignedByEmail === currentUser.email;
         const card = document.createElement('div');
         card.className = `bg-white p-4 rounded-xl shadow-sm border-l-4 ${isDone ? 'border-emerald-500' : 'border-amber-400'} flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4`;
 
         const projectInfoHtml = `
           <div class="flex flex-wrap gap-2 mt-1.5">
             <span class="text-xs bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-md border border-slate-200">
-              โครงการ: <strong>${task.project || '-'}</strong>
+              โครงการ: <strong>${escapeHtml(task.project || '-')}</strong>
             </span>
             <span class="text-xs bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-md border border-slate-200">
-              แบบบ้าน: <strong>${task.houseModel || '-'}</strong>
+              แบบบ้าน: <strong>${escapeHtml(task.houseModel || '-')}</strong>
             </span>
           </div>
         `;
 
-        const completionInfoHtml = isDone ? `
-          <div class="mt-2.5 p-2.5 bg-emerald-50/80 border border-emerald-200 rounded-lg text-xs text-emerald-900">
-            <div><strong>วันที่เสร็จ:</strong> ${formatDateTH(task.completedDate)}</div>
-            <div class="mt-0.5"><strong>รายละเอียดการจบงาน:</strong> ${task.completedNote || '-'}</div>
+        const filePathHtml = task.filePath ? `
+          <div class="mt-2 p-2 bg-blue-50/70 border border-blue-200 rounded-lg text-xs text-blue-950 flex flex-wrap items-center justify-between gap-2">
+            <div class="break-all">
+              <strong>ที่อยู่ไฟล์:</strong> <span class="font-mono">${escapeHtml(task.filePath)}</span>
+            </div>
+            <button type="button" onclick="copyFilePath('${escapeHtml(task.filePath).replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded bg-white hover:bg-blue-100 text-blue-700 border border-blue-200 font-medium shrink-0 transition">
+              คัดลอกที่อยู่
+            </button>
           </div>
         ` : '';
 
-        let actionButtonHtml = '';
+        const imageHtml = task.imageBase64 ? `
+          <div class="mt-2.5">
+            <img src="${task.imageBase64}" alt="${escapeHtml(task.imageName || 'รูปภาพแนบ')}" onclick="openImageLightbox('${task.id}')" class="max-h-36 rounded-lg border border-slate-200 cursor-pointer hover:opacity-90 transition object-contain bg-slate-50">
+            ${task.imageName ? `<p class="text-[11px] text-slate-400 mt-1">ไฟล์รูป: ${escapeHtml(task.imageName)} (คลิกเพื่อขยาย)</p>` : ''}
+          </div>
+        ` : '';
+
+        const completionInfoHtml = isDone ? `
+          <div class="mt-2.5 p-2.5 bg-emerald-50/80 border border-emerald-200 rounded-lg text-xs text-emerald-900">
+            <div><strong>วันที่เสร็จ:</strong> ${formatDateTH(task.completedDate)}</div>
+            <div class="mt-0.5"><strong>รายละเอียดการจบงาน:</strong> ${escapeHtml(task.completedNote || '-')}</div>
+          </div>
+        ` : '';
+
+        let actionButtonsHtml = '';
         if (currentTab === 'received') {
           if (isDone) {
-            actionButtonHtml = `
+            actionButtonsHtml = `
               <button onclick="revertToPending('${task.id}')" class="px-4 py-2 rounded-lg text-sm font-medium border border-slate-300 text-slate-600 hover:bg-slate-100 transition shrink-0">
                 ยกเลิกสถานะเสร็จแล้ว
               </button>
             `;
           } else {
-            actionButtonHtml = `
+            actionButtonsHtml = `
               <button onclick="openCompleteModal('${task.id}')" class="px-4 py-2 rounded-lg text-sm font-medium bg-emerald-600 text-white hover:bg-emerald-700 transition shrink-0">
                 ✓ แจ้งจบงาน
               </button>
             `;
           }
+        } else if (currentTab === 'sent' && isOwner) {
+          actionButtonsHtml = `
+            <button onclick="deleteSentTask('${task.id}')" class="px-3.5 py-2 rounded-lg text-sm font-medium border border-rose-200 text-rose-600 hover:bg-rose-50 transition shrink-0">
+              ลบคำสั่งงาน
+            </button>
+          `;
         }
 
         card.innerHTML = `
@@ -401,21 +528,55 @@
               <span class="text-xs px-2.5 py-0.5 rounded-full font-medium ${isDone ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
                 ${isDone ? 'เสร็จแล้ว' : 'ยังไม่เสร็จ'}
               </span>
-              <h4 class="font-semibold text-base ${isDone ? 'text-slate-600' : 'text-slate-800'}">${task.title}</h4>
+              <h4 class="font-semibold text-base ${isDone ? 'text-slate-600' : 'text-slate-800'}">${escapeHtml(task.title)}</h4>
             </div>
             ${projectInfoHtml}
-            <p class="text-sm text-slate-600 mt-1.5">${task.detail || '-'}</p>
+            <p class="text-sm text-slate-600 mt-1.5">${escapeHtml(task.detail || '-')}</p>
+            ${filePathHtml}
+            ${imageHtml}
             ${completionInfoHtml}
             <div class="text-xs text-slate-400 mt-2 flex flex-wrap gap-x-4 gap-y-1">
-              <span>${currentTab === 'received' ? `สั่งโดย: ${task.assignedByName}` : `ส่งให้: ${task.assignedToName}`}</span>
+              <span>${currentTab === 'received' ? `สั่งโดย: ${escapeHtml(task.assignedByName)}` : `ส่งให้: ${escapeHtml(task.assignedToName)}`}</span>
               <span>ส่งเมื่อ: ${formatAssignedDateTime(task.createdAt)}</span>
             </div>
           </div>
-          ${actionButtonHtml}
+          ${actionButtonsHtml ? `<div class="flex flex-wrap gap-2 shrink-0">${actionButtonsHtml}</div>` : ''}
         `;
         listEl.appendChild(card);
       });
     }
+
+    // คัดลอกที่อยู่ไฟล์
+    window.copyFilePath = async (pathText) => {
+      try {
+        await navigator.clipboard.writeText(pathText);
+        alert('คัดลอกที่อยู่ไฟล์เรียบร้อยแล้ว');
+      } catch {
+        prompt('คัดลอกที่อยู่ไฟล์:', pathText);
+      }
+    };
+
+    // เปิด / ปิด Lightbox รูปภาพ
+    window.openImageLightbox = (taskId) => {
+      const task = allTasks.find(t => t.id === taskId);
+      if (!task || !task.imageBase64) return;
+      document.getElementById('lightbox-img').src = task.imageBase64;
+      document.getElementById('lightbox-caption').textContent = task.imageName || task.title;
+      document.getElementById('image-lightbox').classList.remove('hidden');
+    };
+
+    window.closeImageLightbox = () => {
+      document.getElementById('image-lightbox').classList.add('hidden');
+      document.getElementById('lightbox-img').src = '';
+    };
+
+    // ลบคำสั่งงานที่ตัวเองสั่ง
+    window.deleteSentTask = async (taskId) => {
+      const task = allTasks.find(t => t.id === taskId);
+      if (!task || task.assignedByEmail !== currentUser.email) return;
+      if (!confirm(`ยืนยันลบคำสั่งงาน "${task.title}" ใช่หรือไม่?`)) return;
+      await deleteDoc(doc(db, "tasks", taskId));
+    };
 
     // เปิดหน้าต่าง Modal แจ้งจบงาน
     window.openCompleteModal = (taskId) => {
