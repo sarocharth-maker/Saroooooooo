@@ -76,6 +76,7 @@
             <input type="file" id="task-image-input" accept="image/*" class="text-sm text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
             <button type="button" id="clear-image-btn" class="hidden text-xs px-2.5 py-1 rounded-md bg-rose-50 text-rose-600 hover:bg-rose-100 transition">ลบรูปที่เลือก</button>
           </div>
+          <p class="text-xs text-slate-400 mt-1">เลือกไฟล์รูป หรือกด <strong>Ctrl + V</strong> เพื่อวางรูปที่ก๊อปปี้ไว้ได้ทันที</p>
           <div id="image-preview-box" class="hidden mt-2.5">
             <img id="image-preview" src="" alt="ตัวอย่างรูปภาพ" class="max-h-40 rounded-lg border border-slate-200 object-contain bg-slate-50">
           </div>
@@ -253,17 +254,21 @@
     const previewBoxEl = document.getElementById('image-preview-box');
     const previewImgEl = document.getElementById('image-preview');
 
-    imageInputEl.addEventListener('change', async (e) => {
-      const file = e.target.files?.[0];
+    async function setAttachedImage(file, customName = '') {
       if (!file) {
         resetImageAttachment();
         return;
       }
-      attachedImageName = file.name;
+      attachedImageName = customName || file.name || `image-${Date.now()}.jpg`;
       attachedImageBase64 = await compressImageToBase64(file);
       previewImgEl.src = attachedImageBase64;
       previewBoxEl.classList.remove('hidden');
       clearImageBtn.classList.remove('hidden');
+    }
+
+    imageInputEl.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      await setAttachedImage(file);
     });
 
     function resetImageAttachment() {
@@ -276,6 +281,22 @@
     }
 
     clearImageBtn.addEventListener('click', resetImageAttachment);
+
+    // รองรับการก๊อปปี้รูปแล้วกด Ctrl + V วางได้ทันที
+    window.addEventListener('paste', async (e) => {
+      if (document.getElementById('app-section').classList.contains('hidden')) return;
+      const items = e.clipboardData?.items || [];
+      for (const item of items) {
+        if (item.type.startsWith('image/')) {
+          const file = item.getAsFile();
+          if (file) {
+            e.preventDefault();
+            await setAttachedImage(file, `pasted-image-${Date.now()}.jpg`);
+            break;
+          }
+        }
+      }
+    });
 
     // บันทึกงานใหม่
     document.getElementById('task-form').addEventListener('submit', async (e) => {
