@@ -18,7 +18,12 @@
   <!-- หน้า 1: หน้าจอ Login -->
   <div id="login-section" class="flex items-center justify-center min-h-screen p-4">
     <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-200/80 w-full max-w-sm">
-      <h1 class="text-2xl font-bold text-center mb-6 text-slate-800">เข้าสู่ระบบ</h1>
+     <div class="flex items-center gap-2.5 mb-2">
+        <div class="w-8 h-8 rounded-lg bg-blue-600 text-white font-bold flex items-center justify-center text-sm">B</div>
+        <h1 class="text-xl font-bold text-slate-800">BOQ Team Workspace</h1>
+      </div>
+      <p class="text-sm text-slate-500 mb-6">เข้าสู่ระบบเพื่อบริหารงานทีมและเช็คลิสต์แบบบ้าน</p>
+
       <form id="login-form" class="space-y-4">
         <div>
           <label class="block text-sm font-medium mb-1 text-slate-700">อีเมล</label>
@@ -173,9 +178,9 @@
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
                 </div>
                 <div>
-                  <div class="text-xs font-medium text-slate-500">In Progress</div>
+                  <div class="text-xs font-medium text-slate-500">Follow Up (&gt; 7 วัน)</div>
                   <div id="ov-progress-task" class="text-2xl font-bold text-slate-800 leading-tight">0</div>
-                  <div class="text-[11px] text-amber-600 font-medium">กำลังดำเนินการ</div>
+                  <div class="text-[11px] text-amber-600 font-medium">งานค้างที่แจ้งแล้วเกิน 7 วัน</div>
                 </div>
               </div>
 
@@ -220,7 +225,7 @@
               <div class="xl:col-span-8 space-y-4">
                 <div class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-2xs">
                   <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
-                    <h3 class="text-sm font-bold text-slate-800">My Tasks (Kanban)</h3>
+                    <h3 class="text-sm font-bold text-slate-800">My Tasks</h3>
                     <div class="flex items-center gap-2 text-xs">
                       <select id="ov-task-scope" class="px-2.5 py-1 border border-slate-200 rounded-lg bg-slate-50 text-slate-600 focus:outline-none">
                         <option value="all">ทั้งหมดในทีม</option>
@@ -234,6 +239,9 @@
                     <div class="bg-[#eef4fc] rounded-2xl p-3 flex flex-col">
                       <div class="flex items-center justify-between mb-2 px-1">
                         <span class="text-xs font-bold text-blue-900">To Do</span>
+                        <select id="kb-todo-responsibility" class="text-[10px] px-1.5 py-1 rounded-md border border-blue-200 bg-white text-blue-700 max-w-[120px]">
+                          <option value="all">ทุกคน</option>
+                        </select>
                         <span id="kb-count-todo" class="text-[11px] font-bold text-blue-700">0</span>
                       </div>
                       <div id="kb-list-todo" class="space-y-2 flex-1 min-h-[140px]"></div>
@@ -242,7 +250,7 @@
 
                     <div class="bg-[#fdf6e7] rounded-2xl p-3 flex flex-col">
                       <div class="flex items-center justify-between mb-2 px-1">
-                        <span class="text-xs font-bold text-amber-900">In Progress</span>
+                        <span class="text-xs font-bold text-amber-900">Follow Up</span>
                         <span id="kb-count-prog" class="text-[11px] font-bold text-amber-700">0</span>
                       </div>
                       <div id="kb-list-prog" class="space-y-2 flex-1 min-h-[140px]"></div>
@@ -260,7 +268,7 @@
 
                     <div class="bg-[#eaf7f0] rounded-2xl p-3 flex flex-col">
                       <div class="flex items-center justify-between mb-2 px-1">
-                        <span class="text-xs font-bold text-emerald-900">Done</span>
+                        <span class="text-xs font-bold text-emerald-900">Completed</span>
                         <span id="kb-count-done" class="text-[11px] font-bold text-emerald-700">0</span>
                       </div>
                       <div id="kb-list-done" class="space-y-2 flex-1 min-h-[140px]"></div>
@@ -842,9 +850,9 @@
       copyBoq: ['', 'คำนวณใหม่', 'Copy BOQ / Task งาน', 'ติดปัญหา'],
       calc: ['', 'รอคำนวณ', 'เสร็จแล้ว', 'ติดปัญหา'],
       pu01: ['', 'ไม่ขอ PU01', 'รอขอ PU01', 'ขอ PU01 แล้ว', 'ติดปัญหา'],
-      review: ['', 'รอตรวจงาน', 'แก้ไข', 'ตรวจแล้ว'],
+      review: ['', 'รอตรวจสอบ', 'แก้ไข', 'ตรวจแล้ว'],
       setup: ['', 'รอตั้งค่า', 'ตั้งค่าแล้ว', 'แก้ไข'],
-      checkSetup: ['', 'รอตรวจตั้งค่า', 'ตรวจสอบแล้ว', 'แก้ไข']
+      checkSetup: ['', 'รอตรวจตั้งค่า', 'ตรวจสอบแล้ว']
     };
 
     function isSheetApiConfigured() {
@@ -1371,6 +1379,7 @@
 
     // ================= OVERVIEW DASHBOARD RENDERER =================
     document.getElementById('ov-task-scope').addEventListener('change', renderOverview);
+    document.getElementById('kb-todo-responsibility').addEventListener('change', renderOverview);
 
     function renderOverview() {
       const scope = document.getElementById('ov-task-scope')?.value || 'all';
@@ -1387,11 +1396,15 @@
       const total = tasks.length;
       const doneTasks = tasks.filter(t => t.status === 'done');
       const openTasks = tasks.filter(t => t.status !== 'done');
+      const followUpTasks = openTasks.filter(t => {
+        const created = t.createdAt?.toDate ? t.createdAt.toDate() : (t.createdAt ? new Date(t.createdAt) : null);
+        return created && !isNaN(created.getTime()) && (Date.now() - created.getTime()) > 7 * 24 * 60 * 60 * 1000;
+      });
       const pctDone = total > 0 ? Math.round((doneTasks.length / total) * 100) : 0;
       const pctProg = total > 0 ? 100 - pctDone : 0;
 
       document.getElementById('ov-total-task').textContent = total;
-      document.getElementById('ov-progress-task').textContent = openTasks.length;
+      document.getElementById('ov-progress-task').textContent = followUpTasks.length;
       document.getElementById('ov-completed-task').textContent = doneTasks.length;
       document.getElementById('ov-pct-done').textContent = `${pctDone}%`;
       document.getElementById('ov-pct-prog').textContent = `${pctProg}%`;
@@ -1436,8 +1449,17 @@
       document.getElementById('ov-sheet-done').textContent = sheetDone;
       document.getElementById('ov-sheet-total').textContent = `รวมรายการในชีต: ${sheetTotal} รายการ (${sheetProjectsData.length} โครงการ)`;
 
-      const todoList = openTasks.filter(t => !(t.imageUrl || t.imageBase64 || t.filePath));
-      const progList = openTasks.filter(t => Boolean(t.imageUrl || t.imageBase64 || t.filePath));
+      // To Do แสดงงานที่แจ้งผ่านระบบทั้งหมดโดยไม่ตัดงานตามไฟล์/รูป/สถานะ
+      const responsibilitySelect = document.getElementById('kb-todo-responsibility');
+      const responsibilityValue = responsibilitySelect?.value || 'all';
+      const responsibilityNames = [...new Set(allTasks.map(t => t.assignedToName || t.assignedToEmail || 'ไม่ระบุ'))].sort();
+      if (responsibilitySelect) {
+        const oldValue = responsibilitySelect.value || 'all';
+        responsibilitySelect.innerHTML = '<option value="all">ทุกคน</option>' + responsibilityNames.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+        responsibilitySelect.value = responsibilityNames.includes(oldValue) ? oldValue : 'all';
+      }
+      const todoList = allTasks.filter(t => responsibilitySelect?.value === 'all' || (t.assignedToName || t.assignedToEmail || 'ไม่ระบุ') === responsibilitySelect?.value);
+      const progList = followUpTasks;
 
       document.getElementById('kb-count-todo').textContent = todoList.length;
       document.getElementById('kb-count-prog').textContent = progList.length;
@@ -1463,7 +1485,7 @@
         : '<div class="text-[11px] text-slate-400 text-center py-6">ไม่มีงาน</div>';
 
       document.getElementById('kb-list-prog').innerHTML = progList.length
-        ? progList.slice(0, 4).map(t => makeKbCard(t, 'bg-amber-50', 'text-amber-700', 'In Progress')).join('')
+        ? progList.slice(0, 4).map(t => makeKbCard(t, 'bg-amber-50', 'text-amber-700', 'Follow Up')).join('')
         : '<div class="text-[11px] text-slate-400 text-center py-6">ไม่มีงาน</div>';
 
       document.getElementById('kb-list-rev').innerHTML = sheetReviews.length
@@ -1477,7 +1499,7 @@
         : '<div class="text-[11px] text-slate-400 text-center py-6">ไม่มีรายการแก้ไข</div>';
 
       document.getElementById('kb-list-done').innerHTML = doneTasks.length
-        ? doneTasks.slice(0, 4).map(t => makeKbCard(t, 'bg-emerald-50', 'text-emerald-700', 'Done')).join('')
+        ? doneTasks.slice(0, 4).map(t => makeKbCard(t, 'bg-emerald-50', 'text-emerald-700', 'Completed')).join('')
         : '<div class="text-[11px] text-slate-400 text-center py-6">ไม่มีงานเสร็จ</div>';
 
       const tlEl = document.getElementById('ov-timeline');
@@ -1505,13 +1527,13 @@
       const wlEntries = Object.entries(statsByUser).slice(0, 4);
       wlEl.innerHTML = wlEntries.length
         ? wlEntries.map(([name, st]) => {
-            const pct = st.total > 0 ? Math.round((st.done / st.total) * 100) : 0;
+            const pct = allTasks.length > 0 ? Math.round((st.total / allTasks.length) * 100) : 0;
             const profMatch = Object.values(userProfilesMap).find(p => (p.displayName || '').toLowerCase() === name.toLowerCase() || (p.email || '').toLowerCase() === name.toLowerCase());
             return `
               <div>
                 <div class="flex justify-between text-[11px] mb-1">
                   <span class="font-medium text-slate-700 truncate">${escapeHtml(name.split('@')[0])} ${profMatch?.workStatus ? `<span class="text-[10px] text-emerald-600">(${escapeHtml(profMatch.workStatus)})</span>` : ''}</span>
-                  <span class="text-slate-500">${st.done}/${st.total}</span>
+                  <span class="text-slate-500">${st.total} งาน (${pct}%)</span>
                 </div>
                 <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
                   <div class="h-full bg-blue-600 rounded-full" style="width:${pct}%"></div>
@@ -1648,21 +1670,17 @@
     });
 
     function getStatusColorClass(status = '') {
-      const s = status.trim();
+      const s = String(status || '').trim();
       if (!s) return 'bg-slate-50 text-slate-600 border-slate-200';
-      if (s.includes('ติดปัญหา') || s.includes('แก้ไข') || s.includes('คำนวณใหม่')) {
-        return 'bg-rose-50 text-rose-700 border-rose-300';
-      }
-      if (
-        s.includes('เสร็จแล้ว') ||
-        s.includes('ตรวจแล้ว') ||
-        s.includes('ตั้งค่าแล้ว') ||
-        s.includes('ตรวจสอบแล้ว') ||
-        s.includes('เตรียมแบบแล้ว') ||
-        s.includes('ขอ PU01 แล้ว')
-      ) {
+      if (s.includes('ติดปัญหา') || s.includes('แก้ไข')) return 'bg-rose-50 text-rose-700 border-rose-300';
+      if (s.includes('คำนวณใหม่') || s.includes('คำนวณ')) return 'bg-amber-50 text-amber-800 border-amber-300';
+      if (s.includes('Copy') || s.includes('copy') || s.includes('เตรียมแบบแล้ว') ||
+          s.includes('เสร็จแล้ว') || s.includes('ตรวจแล้ว') || s.includes('ตั้งค่าแล้ว') ||
+          s.includes('ตรวจสอบแล้ว') || s.includes('ขอ PU') || s.includes('ไม่ขอ PU')) {
         return 'bg-emerald-50 text-emerald-700 border-emerald-300';
       }
+      if (s.includes('รอ') || s.includes('ยังไม่') || s.includes('กำลัง') ||
+          s.includes('ส่งตรวจ') || s.includes('ค้าง')) return 'bg-amber-50 text-amber-800 border-amber-300';
       return 'bg-amber-50 text-amber-800 border-amber-300';
     }
 
