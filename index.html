@@ -18,12 +18,7 @@
   <!-- หน้า 1: หน้าจอ Login -->
   <div id="login-section" class="flex items-center justify-center min-h-screen p-4">
     <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-200/80 w-full max-w-sm">
-     <div class="flex items-center gap-2.5 mb-2">
-        <div class="w-8 h-8 rounded-lg bg-blue-600 text-white font-bold flex items-center justify-center text-sm">B</div>
-        <h1 class="text-xl font-bold text-slate-800">BOQ Team Workspace</h1>
-      </div>
-      <p class="text-sm text-slate-500 mb-6">เข้าสู่ระบบเพื่อบริหารงานทีมและเช็คลิสต์แบบบ้าน</p>
-
+      <h1 class="text-2xl font-bold text-center mb-6 text-slate-800">เข้าสู่ระบบ</h1>
       <form id="login-form" class="space-y-4">
         <div>
           <label class="block text-sm font-medium mb-1 text-slate-700">อีเมล</label>
@@ -76,6 +71,16 @@
             <button type="button" data-nav="checklist" class="nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
               <span>เช็คลิสต์แบบบ้าน</span>
+            </button>
+
+            <button type="button" data-nav="newproject" class="nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>
+              <span>New Project</span>
+            </button>
+
+            <button type="button" data-nav="updatedata" class="nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14"/></svg>
+              <span>Update Data</span>
             </button>
 
             <button type="button" data-nav="analytics" class="nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
@@ -221,11 +226,40 @@
               </div>
             </div>
 
+            <section class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-2xs">
+              <div class="flex items-center justify-between mb-3"><h3 class="text-sm font-bold text-slate-800">Update Data ล่าสุด</h3><button type="button" onclick="switchView('updatedata')" class="text-xs text-blue-600 hover:underline">ดูทั้งหมด / Post</button></div>
+              <div id="overview-update-data" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"><div class="text-xs text-slate-400">ยังไม่มีโพสต์อัปเดต</div></div>
+            </section>
+
             <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
               <div class="xl:col-span-8 space-y-4">
-                <div class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-2xs">
+                <section class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-2xs">
+                  <div class="flex items-center justify-between gap-2 mb-3">
+                    <h3 class="text-sm font-bold text-slate-800">Update Data & Follow Up</h3>
+                    <button type="button" onclick="switchView('updatedata')" class="text-xs text-blue-600 hover:underline">ดูทั้งหมด / Post</button>
+                  </div>
+                  <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+                    <div class="lg:col-span-8">
+                      <div class="text-xs font-semibold text-slate-500 mb-2">อัปเดตล่าสุด</div>
+                      <div id="overview-update-data-main" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div class="text-xs text-slate-400">กำลังโหลดข้อมูลอัปเดต...</div>
+                      </div>
+                    </div>
+                    <div class="lg:col-span-4 rounded-xl bg-amber-50 p-3">
+                      <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-amber-900">Follow Up</span>
+                        <span id="overview-followup-count" class="text-xs font-bold text-amber-700">0</span>
+                      </div>
+                      <div id="overview-followup-list" class="space-y-2 text-xs text-slate-600">
+                        <div class="text-slate-400">กำลังโหลดงานติดตาม...</div>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                <div class="hidden bg-white p-4 rounded-2xl border border-slate-200/70 shadow-2xs">
                   <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
-                    <h3 class="text-sm font-bold text-slate-800">My Tasks</h3>
+                    <h3 class="text-sm font-bold text-slate-800">Task Status Overview</h3>
                     <div class="flex items-center gap-2 text-xs">
                       <select id="ov-task-scope" class="px-2.5 py-1 border border-slate-200 rounded-lg bg-slate-50 text-slate-600 focus:outline-none">
                         <option value="all">ทั้งหมดในทีม</option>
@@ -333,6 +367,33 @@
                 </div>
               </div>
             </div>
+          </div>
+
+          <!-- ================= UPDATE DATA ================= -->
+          <div id="updatedata-section" class="hidden space-y-4">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+              <aside class="lg:col-span-3 bg-white p-5 rounded-2xl border border-slate-200/70 shadow-2xs">
+                <div class="text-sm font-bold text-slate-800 mb-2">Update Data</div>
+                <p class="text-xs text-slate-500 leading-relaxed">พื้นที่สำหรับโพสต์ข่าวสาร ความคืบหน้า หรือข้อมูลที่ต้องการแจ้งให้ทีม BOQ ทราบ</p>
+                <div class="mt-4 rounded-xl bg-blue-50 p-3 text-xs text-blue-700">โพสต์จะแสดงในหน้า Update Data และส่วนอัปเดตล่าสุดบน Task Overview</div>
+              </aside>
+              <section class="lg:col-span-9 bg-white p-5 rounded-2xl border border-slate-200/70 shadow-2xs">
+                <h3 class="font-bold text-base text-slate-800 mb-4">สร้างโพสต์ Update Data</h3>
+                <form id="update-data-form" class="space-y-4">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div><label class="block text-xs font-medium text-slate-600 mb-1">หัวข้อ</label><input id="update-data-title" required class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl" placeholder="หัวข้ออัปเดต"></div>
+                    <div><label class="block text-xs font-medium text-slate-600 mb-1">เรื่อง</label><input id="update-data-topic" required class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl" placeholder="เช่น แจ้งเปลี่ยนแบบ / ประชุมทีม"></div>
+                    <div><label class="block text-xs font-medium text-slate-600 mb-1">งาน / โครงการ (ถ้ามี)</label><input id="update-data-task" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl" placeholder="ชื่อโครงการหรืองานที่เกี่ยวข้อง"></div>
+                  </div>
+                  <div><label class="block text-xs font-medium text-slate-600 mb-1">รายละเอียด</label><textarea id="update-data-detail" required rows="5" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl resize-y" placeholder="เขียนรายละเอียดที่ต้องการสื่อสารกับทีม..."></textarea></div>
+                  <div class="flex justify-end"><button type="submit" id="update-data-post-btn" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold">Post</button></div>
+                </form>
+              </section>
+            </div>
+            <section class="bg-white p-5 rounded-2xl border border-slate-200/70 shadow-2xs">
+              <div class="flex items-center justify-between mb-4"><h3 class="font-bold text-base text-slate-800">โพสต์ล่าสุด</h3><button type="button" onclick="loadUpdateDataPosts()" class="text-xs text-blue-600 hover:underline">รีเฟรช</button></div>
+              <div id="update-data-posts" class="space-y-3"><div class="text-sm text-slate-400">กำลังโหลดโพสต์...</div></div>
+            </section>
           </div>
 
           <!-- ================= ระบบที่ 1: ระบบแจ้งและติดตามงาน (Firestore) ================= -->
@@ -491,6 +552,27 @@
           </div>
 
           <!-- ================= ระบบที่ 3: ANALYTICS (KPI) ตามสเก็ตช์ ================= -->
+
+          <!-- New Project: จัดหมวดงานจาก Checklist -->
+          <div id="newproject-section" class="hidden space-y-4">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/70 shadow-2xs">
+              <div class="mb-4">
+                <h3 class="text-lg font-bold text-slate-800">New Project</h3>
+                <p class="text-xs text-slate-500 mt-1">เลือกโครงการและแบบบ้าน แล้วจัดกลุ่มรายการจาก Checklist เพื่อส่งจบงานในระบบอื่น</p>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
+                <div><label class="block text-xs font-medium text-slate-600 mb-1">โครงการ</label><select id="np-project" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white"><option value="">เลือกโครงการ</option></select></div>
+                <div><label class="block text-xs font-medium text-slate-600 mb-1">แบบบ้าน</label><select id="np-model" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white"><option value="">เลือกแบบบ้าน</option></select></div>
+                <div><label class="block text-xs font-medium text-slate-600 mb-1">Group ที่ต้องการจัด</label><select id="np-group" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white"><option>งานโครงสร้าง</option><option>งานสถาปัตยกรรม 1</option><option>งานสถาปัตยกรรม 2</option><option>งานสถาปัตยกรรม 3</option><option>งานสถาปัตยกรรม 4</option></select></div>
+              </div>
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div class="rounded-2xl border border-slate-200 overflow-hidden"><div class="px-4 py-3 bg-slate-50 font-semibold text-sm">งานทั้งหมดใน Checklist <span id="np-left-count" class="text-slate-400 font-normal"></span></div><div id="np-left-list" class="p-3 space-y-2 max-h-[520px] overflow-auto"><p class="text-xs text-slate-400">เลือกโครงการและแบบบ้านก่อน</p></div></div>
+                <div class="rounded-2xl border border-blue-200 overflow-hidden"><div class="px-4 py-3 bg-blue-50 font-semibold text-sm">งานใน Group ที่เลือก <span id="np-right-count" class="text-slate-400 font-normal"></span></div><div id="np-right-list" class="p-3 space-y-2 max-h-[520px] overflow-auto"><p class="text-xs text-slate-400">สวิตช์งานจากฝั่งซ้ายเพื่อเพิ่มเข้ากลุ่ม</p></div></div>
+              </div>
+              <div class="flex flex-wrap justify-between items-center gap-3 mt-4"><p id="np-hint" class="text-xs text-slate-500">งานที่ Submit แล้วจะถูกล็อก ไม่สามารถย้าย Group ได้อีก</p><button type="button" id="np-submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold disabled:opacity-40">Submit / บันทึกหมวดงาน</button></div>
+            </div>
+          </div>
+
           <div id="analytics-section" class="hidden space-y-4">
             <!-- ส่วนหัว + ปุ่ม Export Excel -->
             <div class="bg-white p-5 rounded-2xl border border-slate-200/70 shadow-2xs">
@@ -845,14 +927,17 @@
     let selectedSheetName = '';
     let selectedWorkGroupFilter = 'all';
     let checklistSearchText = '';
+    let newProjectGroupingMap = {};
+    let newProjectDraft = new Set();
+    let newProjectGroupingsLoaded = false;
 
     const STEP_OPTIONS = {
       copyBoq: ['', 'คำนวณใหม่', 'Copy BOQ / Task งาน', 'ติดปัญหา'],
       calc: ['', 'รอคำนวณ', 'เสร็จแล้ว', 'ติดปัญหา'],
       pu01: ['', 'ไม่ขอ PU01', 'รอขอ PU01', 'ขอ PU01 แล้ว', 'ติดปัญหา'],
-      review: ['', 'รอตรวจสอบ', 'แก้ไข', 'ตรวจแล้ว'],
+      review: ['', 'รอตรวจงาน', 'แก้ไข', 'ตรวจแล้ว'],
       setup: ['', 'รอตั้งค่า', 'ตั้งค่าแล้ว', 'แก้ไข'],
-      checkSetup: ['', 'รอตรวจตั้งค่า', 'ตรวจสอบแล้ว']
+      checkSetup: ['', 'รอตรวจตั้งค่า', 'ตรวจสอบแล้ว', 'แก้ไข']
     };
 
     function isSheetApiConfigured() {
@@ -889,6 +974,7 @@
         listenToUserProfiles();
         listenToTasks();
         listenToChecklistMeta();
+        listenToNewProjectGroupings();
         fetchSheetChecklistData();
         switchView('overview');
       } else {
@@ -939,7 +1025,7 @@
 
     window.switchView = function(viewName) {
       currentView = viewName;
-      ['overview-section', 'dispatch-section', 'checklist-section', 'analytics-section', 'settings-section'].forEach(id => {
+      ['overview-section', 'dispatch-section', 'checklist-section', 'newproject-section', 'updatedata-section', 'analytics-section', 'settings-section'].forEach(id => {
         document.getElementById(id)?.classList.add('hidden');
       });
 
@@ -973,6 +1059,18 @@
           populateSheetSelect();
           renderChecklist();
         }
+      } else if (viewName === 'newproject') {
+        document.getElementById('newproject-section').classList.remove('hidden');
+        titleEl.textContent = 'New Project';
+        subEl.textContent = 'จัดหมวดงานจาก Checklist ตามโครงการและแบบบ้าน';
+        if (sheetProjectsData.length === 0) fetchSheetChecklistData();
+        else populateNewProjectSelectors();
+        renderNewProject();
+      } else if (viewName === 'updatedata') {
+        document.getElementById('updatedata-section').classList.remove('hidden');
+        titleEl.textContent = 'Update Data';
+        subEl.textContent = 'โพสต์ข่าวสาร ความคืบหน้า และข้อมูลเพื่อสื่อสารกับทีม BOQ';
+        loadUpdateDataPosts();
       } else if (viewName === 'analytics') {
         document.getElementById('analytics-section').classList.remove('hidden');
         titleEl.textContent = 'Analytics (KPI)';
@@ -1225,7 +1323,7 @@
               sourceLabel: 'เช็คลิสต์แบบบ้าน',
               project: (p.projectName || '-').trim(),
               model: (m.modelName || '-').trim(),
-              taskName: `${task.taskName || '-'} (${info.currentStatusText})`,
+              taskName: String(task.taskName || '-').split('(')[0].split('（')[0].trim(),
               assignee: task.updatedBy || '-',
               isCompleted: info.isCompleted,
               completedDate: rawDate,
@@ -1377,11 +1475,54 @@
       showNotification('ดาวน์โหลดไฟล์ Excel (.csv) เรียบร้อยแล้ว');
     });
 
+    // ================= UPDATE DATA POSTS =================
+    let updateDataCache = [];
+    window.loadUpdateDataPosts = async function() {
+      const list = document.getElementById('update-data-posts');
+      const overviewList = document.getElementById('overview-update-data');
+      try {
+        const snap = await getDocs(query(collection(db, 'update_data_posts'), orderBy('createdAt', 'desc')));
+        updateDataCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const renderPost = p => `<article class="rounded-xl border border-slate-200 p-3.5 bg-slate-50"><div class="flex flex-wrap items-center justify-between gap-2"><h4 class="text-sm font-bold text-slate-800">${escapeHtml(p.title || '-')}</h4><span class="text-[10px] text-slate-400">${escapeHtml(p.createdAt?.toDate ? p.createdAt.toDate().toLocaleString('th-TH') : 'โพสต์ใหม่')}</span></div><div class="text-xs font-medium text-blue-700 mt-1">${escapeHtml(p.topic || '')}${p.task ? ' · ' + escapeHtml(p.task) : ''}</div><p class="text-sm text-slate-600 mt-2 whitespace-pre-wrap">${escapeHtml(p.detail || '')}</p><div class="text-[10px] text-slate-400 mt-3">โพสต์โดย ${escapeHtml(p.authorName || p.authorEmail || '-')}</div></article>`;
+        list.innerHTML = updateDataCache.length ? updateDataCache.map(renderPost).join('') : '<div class="text-sm text-slate-400 py-3">ยังไม่มีโพสต์ Update Data</div>';
+        overviewList.innerHTML = updateDataCache.slice(0,3).length ? updateDataCache.slice(0,3).map(renderPost).join('') : '<div class="text-xs text-slate-400">ยังไม่มีโพสต์อัปเดต</div>';
+        const mainOverviewList = document.getElementById('overview-update-data-main');
+        if (mainOverviewList) mainOverviewList.innerHTML = updateDataCache.slice(0,4).length ? updateDataCache.slice(0,4).map(renderPost).join('') : '<div class="text-xs text-slate-400">ยังไม่มีโพสต์อัปเดต</div>';
+      } catch (err) {
+        list.innerHTML = '<div class="text-sm text-rose-500">โหลดโพสต์ไม่สำเร็จ ตรวจสอบสิทธิ์ Firestore หรือการเชื่อมต่อ</div>';
+        overviewList.innerHTML = '<div class="text-xs text-slate-400">ไม่สามารถโหลดข้อมูลอัปเดตได้</div>';
+        console.error('loadUpdateDataPosts error', err);
+      }
+    };
+    document.getElementById('update-data-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!currentUser) return alert('กรุณาเข้าสู่ระบบก่อนโพสต์');
+      const btn = document.getElementById('update-data-post-btn');
+      btn.disabled = true; btn.textContent = 'กำลังโพสต์...';
+      try {
+        await addDoc(collection(db, 'update_data_posts'), {
+          title: document.getElementById('update-data-title').value.trim(),
+          topic: document.getElementById('update-data-topic').value.trim(),
+          task: document.getElementById('update-data-task').value.trim(),
+          detail: document.getElementById('update-data-detail').value.trim(),
+          authorEmail: currentUser.email,
+          authorName: usersMap[currentUser.email] || currentUser.email.split('@')[0],
+          createdAt: serverTimestamp()
+        });
+        e.target.reset();
+        showNotification('โพสต์ Update Data เรียบร้อยแล้ว');
+        await loadUpdateDataPosts();
+        if (currentView === 'overview') renderOverview();
+      } catch (err) { console.error(err); alert('โพสต์ไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ Firestore'); }
+      finally { btn.disabled = false; btn.textContent = 'Post'; }
+    });
+
     // ================= OVERVIEW DASHBOARD RENDERER =================
     document.getElementById('ov-task-scope').addEventListener('change', renderOverview);
     document.getElementById('kb-todo-responsibility').addEventListener('change', renderOverview);
 
     function renderOverview() {
+      loadUpdateDataPosts();
       const scope = document.getElementById('ov-task-scope')?.value || 'all';
       const tasks = allTasks.filter(t => {
         if (scope === 'received' && t.assignedToEmail !== currentUser?.email) return false;
@@ -1400,6 +1541,11 @@
         const created = t.createdAt?.toDate ? t.createdAt.toDate() : (t.createdAt ? new Date(t.createdAt) : null);
         return created && !isNaN(created.getTime()) && (Date.now() - created.getTime()) > 7 * 24 * 60 * 60 * 1000;
       });
+      const followupCountEl = document.getElementById('overview-followup-count');
+      const followupListEl = document.getElementById('overview-followup-list');
+      if (followupCountEl) followupCountEl.textContent = followUpTasks.length;
+      if (followupListEl) followupListEl.innerHTML = followUpTasks.slice(0,5).map(t => `<div class="rounded-lg bg-white border border-amber-100 p-2"><div class="font-semibold text-slate-700">${escapeHtml(t.title || 'งานไม่มีชื่อ')}</div><div class="text-[10px] text-slate-500 mt-1">${escapeHtml(t.project || '-')} · ${escapeHtml(t.assignedToName || '-')}</div></div>`).join('') || '<div class="text-xs text-slate-400">ไม่มีงานที่ต้อง Follow Up</div>';
+
       const pctDone = total > 0 ? Math.round((doneTasks.length / total) * 100) : 0;
       const pctProg = total > 0 ? 100 - pctDone : 0;
 
@@ -1958,12 +2104,102 @@
       } finally {
         isLoadingSheet = false;
         if (currentView === 'checklist') renderChecklist();
+        if (currentView === 'newproject') { populateNewProjectSelectors(); renderNewProject(); }
         if (currentView === 'overview') renderOverview();
         if (currentView === 'analytics') renderAnalyticsKpi();
       }
     }
 
     document.getElementById('refresh-sheet-btn').addEventListener('click', fetchSheetChecklistData);
+
+    const NEW_PROJECT_GROUPS = ['งานโครงสร้าง', 'งานสถาปัตยกรรม 1', 'งานสถาปัตยกรรม 2', 'งานสถาปัตยกรรม 3', 'งานสถาปัตยกรรม 4'];
+    function listenToNewProjectGroupings() {
+      onSnapshot(collection(db, 'new_project_groupings'), snap => {
+        newProjectGroupingMap = {};
+        snap.forEach(d => { newProjectGroupingMap[d.id] = { id: d.id, ...d.data() }; });
+        newProjectGroupingsLoaded = true;
+        if (currentView === 'newproject') renderNewProject();
+      }, err => { console.error('New Project grouping listener:', err); });
+    }
+    function newProjectTaskKey(projectName, modelName, task) {
+      return encodeURIComponent(`${projectName}__${modelName}__${task.sheetName || ''}__${task.row || ''}__${task.taskName || ''}`);
+    }
+    function populateNewProjectSelectors() {
+      const projectSel = document.getElementById('np-project');
+      const oldProject = projectSel.value;
+      projectSel.innerHTML = '<option value="">เลือกโครงการ</option>' + sheetProjectsData.map(p => `<option value="${escapeHtml(p.projectName)}">${escapeHtml(p.projectName)}</option>`).join('');
+      if (sheetProjectsData.some(p => p.projectName === oldProject)) projectSel.value = oldProject;
+      populateNewProjectModels();
+    }
+    function populateNewProjectModels() {
+      const project = document.getElementById('np-project').value;
+      const modelSel = document.getElementById('np-model');
+      const oldModel = modelSel.value;
+      const proj = sheetProjectsData.find(p => p.projectName === project);
+      modelSel.innerHTML = '<option value="">เลือกแบบบ้าน</option>' + (proj?.models || []).map(m => `<option value="${escapeHtml(m.sheetName)}">${escapeHtml(m.modelName)}</option>`).join('');
+      if ((proj?.models || []).some(m => m.sheetName === oldModel)) modelSel.value = oldModel;
+      newProjectDraft.clear(); renderNewProject();
+    }
+    function renderNewProject() {
+      const project = document.getElementById('np-project')?.value || '';
+      const sheetName = document.getElementById('np-model')?.value || '';
+      const group = document.getElementById('np-group')?.value || NEW_PROJECT_GROUPS[0];
+      const proj = sheetProjectsData.find(p => p.projectName === project);
+      const model = proj?.models.find(m => m.sheetName === sheetName);
+      const tasks = model?.tasks || [];
+      const left = document.getElementById('np-left-list');
+      const right = document.getElementById('np-right-list');
+      if (!left || !right) return;
+      if (!model) { left.innerHTML = '<p class="text-xs text-slate-400">เลือกโครงการและแบบบ้านก่อน</p>'; right.innerHTML = '<p class="text-xs text-slate-400">ยังไม่มีรายการ</p>'; document.getElementById('np-left-count').textContent=''; document.getElementById('np-right-count').textContent=''; return; }
+      const available = [], assigned = [];
+      tasks.forEach(task => {
+        const key = newProjectTaskKey(project, model.modelName, task);
+        const saved = newProjectGroupingMap[key];
+        const info = analyzeSheetTaskProgress(task);
+        const completionDate = task.steps?.checkSetup?.status === 'ตรวจสอบแล้ว' ? (task.steps?.checkSetup?.date || '') : '';
+        const status = info.isCompleted ? 'Complete' : 'Not Complete';
+        const row = { task, key, saved, info, status, completionDate };
+        if (saved) { if (saved.group === group) assigned.push(row); }
+        else if (newProjectDraft.has(key)) assigned.push(row);
+        else available.push(row);
+      });
+      const card = (r, inRight) => `<div class="flex items-start justify-between gap-3 p-3 rounded-xl border ${r.saved ? 'bg-slate-100 border-slate-200' : inRight ? 'bg-blue-50 border-blue-200' : 'bg-white border-slate-200'}"><div class="min-w-0"><div class="text-sm font-medium text-slate-800 break-words">${escapeHtml(String(r.task.taskName || 'งานไม่มีชื่อ').split('(')[0].split('（')[0].trim())}</div><div class="flex flex-wrap gap-2 mt-1 text-[11px]"><span class="px-2 py-0.5 rounded-full ${r.info.isCompleted ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${r.status}</span>${r.saved ? `<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">จัดไว้ใน ${escapeHtml(r.saved.group)}</span>` : ''}<span class="text-slate-400">วันที่จบ: ${escapeHtml(r.completionDate || '-')}</span></div></div><button type="button" data-np-toggle="${escapeHtml(r.key)}" ${r.saved ? 'disabled title="บันทึกแล้ว ย้ายหมวดไม่ได้"' : ''} class="shrink-0 w-12 h-7 rounded-full relative ${r.saved ? 'bg-slate-300 cursor-not-allowed' : inRight ? 'bg-blue-600' : 'bg-slate-300 hover:bg-slate-400'}"><span class="absolute top-1 w-5 h-5 rounded-full bg-white shadow ${inRight ? 'left-6' : 'left-1'}"></span></button></div>`;
+      left.innerHTML = available.length ? available.map(r => card(r,false)).join('') : '<p class="text-xs text-slate-400 p-2">ไม่มีงานที่ยังไม่ได้จัดหมวด</p>';
+      right.innerHTML = assigned.length ? assigned.map(r => card(r,true)).join('') : '<p class="text-xs text-slate-400 p-2">ยังไม่ได้เลือกงานเข้ากลุ่มนี้</p>';
+      document.getElementById('np-left-count').textContent = `(${available.length})`;
+      document.getElementById('np-right-count').textContent = `(${assigned.length})`;
+      document.getElementById('np-submit').disabled = !project || !model || assigned.length === 0 || assigned.some(r => r.saved);
+      document.getElementById('np-hint').textContent = newProjectGroupingsLoaded ? 'บันทึกแล้วจะล็อกงานถาวรใน Group ที่เลือก' : 'กำลังโหลดข้อมูลการจัดหมวดจากระบบ...';
+    }
+    document.getElementById('np-project').addEventListener('change', populateNewProjectModels);
+    document.getElementById('np-model').addEventListener('change', () => { newProjectDraft.clear(); renderNewProject(); });
+    document.getElementById('np-group').addEventListener('change', () => { newProjectDraft.clear(); renderNewProject(); });
+    document.getElementById('np-left-list').addEventListener('click', e => {
+      const btn = e.target.closest('[data-np-toggle]'); if (!btn || btn.disabled) return;
+      const key = btn.dataset.npToggle; newProjectDraft.has(key) ? newProjectDraft.delete(key) : newProjectDraft.add(key); renderNewProject();
+    });
+    document.getElementById('np-right-list').addEventListener('click', e => {
+      const btn = e.target.closest('[data-np-toggle]'); if (!btn || btn.disabled) return;
+      newProjectDraft.delete(btn.dataset.npToggle); renderNewProject();
+    });
+    document.getElementById('np-submit').addEventListener('click', async () => {
+      const project = document.getElementById('np-project').value;
+      const sheetName = document.getElementById('np-model').value;
+      const group = document.getElementById('np-group').value;
+      const proj = sheetProjectsData.find(p => p.projectName === project);
+      const model = proj?.models.find(m => m.sheetName === sheetName);
+      if (!currentUser || !model || !newProjectDraft.size) return;
+      const btn = document.getElementById('np-submit'); btn.disabled = true; btn.textContent = 'กำลังบันทึก...';
+      try {
+        for (const task of model.tasks) {
+          const key = newProjectTaskKey(project, model.modelName, task);
+          if (!newProjectDraft.has(key) || newProjectGroupingMap[key]) continue;
+          await setDoc(doc(db, 'new_project_groupings', key), { projectName: project, modelName: model.modelName, sheetName: model.sheetName, taskName: task.taskName || '', taskRow: task.row || null, group, status: analyzeSheetTaskProgress(task).isCompleted ? 'Complete' : 'Not Complete', completionDate: task.steps?.checkSetup?.status === 'ตรวจสอบแล้ว' ? (task.steps?.checkSetup?.date || '') : '', createdBy: currentUser.email, createdAt: serverTimestamp() });
+        }
+        newProjectDraft.clear(); showNotification('บันทึกการจัดหมวดงานเรียบร้อย'); renderNewProject();
+      } catch (err) { console.error(err); showNotification('บันทึกไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ Firestore'); }
+      finally { btn.textContent = 'Submit / บันทึกหมวดงาน'; renderNewProject(); }
+    });
 
     function analyzeSheetTaskProgress(task) {
       const s = task.steps || {};
