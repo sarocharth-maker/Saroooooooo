@@ -92,11 +92,6 @@
               <span>Analytics (KPI)</span>
             </button>
 
-            <button type="button" data-nav="settings" class="nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
-              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-              <span>ตั้งค่า (Settings)</span>
-            </button>
-
             <button type="button" id="sidebar-sync-btn" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
               <svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
               <span>รีเฟรช Google Sheet</span>
@@ -119,7 +114,7 @@
 
           <div class="flex items-center justify-between gap-2 px-1">
             <div class="flex items-center gap-2.5 min-w-0">
-              <div id="sidebar-avatar-box" onclick="switchView('settings')" title="เปลี่ยนรูปโปรไฟล์และสถานะ" class="w-9 h-9 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0 overflow-hidden cursor-pointer border border-slate-200">
+              <div id="sidebar-avatar-box" class="w-9 h-9 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0 overflow-hidden border border-slate-200">
                 <span id="user-avatar-letter">U</span>
                 <img id="sidebar-avatar-img" src="" alt="โปรไฟล์" class="hidden w-full h-full object-cover">
               </div>
@@ -230,11 +225,6 @@
               </div>
             </div>
 
-            <section class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-2xs">
-              <div class="flex items-center justify-between mb-3"><h3 class="text-sm font-bold text-slate-800">Update Data ล่าสุด</h3><button type="button" onclick="switchView('updatedata')" class="text-xs text-blue-600 hover:underline">ดูทั้งหมด / Post</button></div>
-              <div id="overview-update-data" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"><div class="text-xs text-slate-400">ยังไม่มีโพสต์อัปเดต</div></div>
-            </section>
-
             <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
               <div class="xl:col-span-8 space-y-4">
                 <section class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-2xs">
@@ -327,7 +317,6 @@
                   <div class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-2xs">
                     <div class="flex items-center justify-between mb-3">
                       <h4 class="text-sm font-bold text-slate-800">Team Workload & Status</h4>
-                      <button type="button" onclick="switchView('settings')" class="text-[11px] text-blue-600 hover:underline">สถานะทีม</button>
                     </div>
                     <div id="ov-workload" class="space-y-2.5 text-xs"></div>
                   </div>
@@ -560,9 +549,17 @@
           <!-- New Project: จัดหมวดงานจาก Checklist -->
           <div id="newproject-section" class="hidden space-y-4">
             <div class="bg-white p-5 rounded-2xl border border-slate-200/70 shadow-2xs">
-              <div class="mb-4">
-                <h3 class="text-lg font-bold text-slate-800">New Project</h3>
-                <p class="text-xs text-slate-500 mt-1">เลือกโครงการและแบบบ้าน แล้วจัดกลุ่มรายการจาก Checklist เพื่อส่งจบงานในระบบอื่น</p>
+              <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+                <div>
+                  <h3 class="text-lg font-bold text-slate-800">New Project</h3>
+                  <p class="text-xs text-slate-500 mt-1">เลือกโครงการและแบบบ้าน แล้วจัดกลุ่มรายการจาก Checklist (เพิ่มงานใหม่เข้าไปบันทึกซ้ำได้ตลอด หรือกดแก้ไขหมวดหมู่เดิม)</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" id="np-edit-mode-btn" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 transition flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                    <span>แก้ไขหมวดหมู่</span>
+                  </button>
+                </div>
               </div>
               <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
                 <div><label class="block text-xs font-medium text-slate-600 mb-1">โครงการ</label><select id="np-project" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white"><option value="">เลือกโครงการ</option></select></div>
@@ -570,10 +567,10 @@
                 <div><label class="block text-xs font-medium text-slate-600 mb-1">Group ที่ต้องการจัด</label><select id="np-group" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white"><option>งานโครงสร้าง</option><option>งานสถาปัตยกรรม 1</option><option>งานสถาปัตยกรรม 2</option><option>งานสถาปัตยกรรม 3</option><option>งานสถาปัตยกรรม 4</option></select></div>
               </div>
               <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <div class="rounded-2xl border border-slate-200 overflow-hidden"><div class="px-4 py-3 bg-slate-50 font-semibold text-sm">งานทั้งหมดใน Checklist <span id="np-left-count" class="text-slate-400 font-normal"></span></div><div id="np-left-list" class="p-3 space-y-2 max-h-[520px] overflow-auto"><p class="text-xs text-slate-400">เลือกโครงการและแบบบ้านก่อน</p></div></div>
-                <div class="rounded-2xl border border-blue-200 overflow-hidden"><div class="px-4 py-3 bg-blue-50 font-semibold text-sm">งานใน Group ที่เลือก <span id="np-right-count" class="text-slate-400 font-normal"></span></div><div id="np-right-list" class="p-3 space-y-2 max-h-[520px] overflow-auto"><p class="text-xs text-slate-400">สวิตช์งานจากฝั่งซ้ายเพื่อเพิ่มเข้ากลุ่ม</p></div></div>
+                <div class="rounded-2xl border border-slate-200 overflow-hidden"><div class="px-4 py-3 bg-slate-50 font-semibold text-sm flex items-center justify-between"><span>งานใน Checklist ที่ยังไม่จัดกลุ่ม <span id="np-left-count" class="text-slate-400 font-normal"></span></span></div><div id="np-left-list" class="p-3 space-y-2 max-h-[520px] overflow-auto"><p class="text-xs text-slate-400">เลือกโครงการและแบบบ้านก่อน</p></div></div>
+                <div class="rounded-2xl border border-blue-200 overflow-hidden"><div class="px-4 py-3 bg-blue-50 font-semibold text-sm flex items-center justify-between"><span>งานใน Group ที่เลือก <span id="np-right-count" class="text-slate-400 font-normal"></span></span><span id="np-edit-badge" class="hidden text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-medium">โหมดแก้ไขหมวดหมู่</span></div><div id="np-right-list" class="p-3 space-y-2 max-h-[520px] overflow-auto"><p class="text-xs text-slate-400">สวิตช์งานจากฝั่งซ้ายเพื่อเพิ่มเข้ากลุ่ม</p></div></div>
               </div>
-              <div class="flex flex-wrap justify-between items-center gap-3 mt-4"><p id="np-hint" class="text-xs text-slate-500">งานที่ Submit แล้วจะถูกล็อก ไม่สามารถย้าย Group ได้อีก</p><button type="button" id="np-submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold disabled:opacity-40">Submit / บันทึกหมวดงาน</button></div>
+              <div class="flex flex-wrap justify-between items-center gap-3 mt-4"><p id="np-hint" class="text-xs text-slate-500">เลือกงานเพิ่มเข้า Group แล้วกด Submit เพื่อบันทึกเพิ่มเติมได้ตลอด</p><button type="button" id="np-submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold disabled:opacity-40">Submit / บันทึกหมวดงาน</button></div>
             </div>
           </div>
 
@@ -695,96 +692,6 @@
             </div>
           </div>
 
-          <!-- ================= ระบบที่ 4: ตั้งค่า (SETTINGS) ================= -->
-          <div id="settings-section" class="hidden space-y-4">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-              <!-- ฟอร์มเปลี่ยนรูปโปรไฟล์ & สถานะการทำงาน -->
-              <div class="lg:col-span-7 bg-white p-5 rounded-2xl border border-slate-200/70 shadow-2xs space-y-4">
-                <div>
-                  <h3 class="text-base font-bold text-slate-800">ตั้งค่าโปรไฟล์และสถานะการทำงาน</h3>
-                  <p class="text-xs text-slate-400">เปลี่ยนรูปโปรไฟล์ ชื่อที่แสดงในทีม และสถานะการทำงานปัจจุบัน</p>
-                </div>
-
-                <form id="profile-settings-form" class="space-y-4">
-                  <!-- เปลี่ยนรูปโปรไฟล์ -->
-                  <div class="flex flex-wrap items-center gap-4 p-3.5 bg-slate-50 rounded-2xl border border-slate-200/70">
-                    <div id="settings-avatar-preview-box" class="w-16 h-16 rounded-2xl bg-blue-600 text-white font-bold text-xl flex items-center justify-center overflow-hidden shrink-0 border border-slate-200">
-                      <span id="settings-avatar-letter">U</span>
-                      <img id="settings-avatar-img" src="" alt="ตัวอย่างรูปโปรไฟล์" class="hidden w-full h-full object-cover">
-                    </div>
-                    <div class="space-y-2 flex-1 min-w-[200px]">
-                      <div class="text-xs font-semibold text-slate-700">เปลี่ยนรูปโปรไฟล์</div>
-                      <div class="flex flex-wrap items-center gap-2">
-                        <input type="file" id="profile-avatar-input" accept="image/*" class="text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-medium file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
-                        <button type="button" id="remove-avatar-btn" class="text-xs px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 transition">ลบรูปโปรไฟล์</button>
-                      </div>
-                      <p class="text-[11px] text-slate-400">รองรับไฟล์รูปภาพทั่วไป ระบบจะปรับขนาดให้อัตโนมัติ</p>
-                    </div>
-                  </div>
-
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label class="block text-xs font-medium text-slate-600 mb-1">ชื่อที่แสดงในทีม</label>
-                      <input type="text" id="settings-display-name" required placeholder="เช่น สโรชา / BOQ Estimator" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    </div>
-
-                    <div>
-                      <label class="block text-xs font-medium text-slate-600 mb-1">สถานะการทำงาน</label>
-                      <select id="settings-work-status" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                        <option value="พร้อมรับงาน">พร้อมรับงาน</option>
-                        <option value="กำลังถอดปริมาณ / ทำ BOQ">กำลังถอดปริมาณ / ทำ BOQ</option>
-                        <option value="กำลังตรวจแบบ / ตรวจงาน">กำลังตรวจแบบ / ตรวจงาน</option>
-                        <option value="ติดประชุม / คุยหน้างาน">ติดประชุม / คุยหน้างาน</option>
-                        <option value="ลา / พักชั่วคราว">ลา / พักชั่วคราว</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label class="block text-xs font-medium text-slate-600 mb-1">ข้อความสถานะเพิ่มเติม (เช่น งานที่กำลังโฟกัส)</label>
-                    <input type="text" id="settings-status-note" placeholder="เช่น กำลังทำ BOQ โครงการ TMA02 หรือ ลงพื้นที่ถ่ายภาพโดรน..." class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
-                  </div>
-
-                  <div class="flex justify-end pt-1">
-                    <button type="submit" id="save-profile-settings-btn" class="px-5 py-2 rounded-xl text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white transition">
-                      บันทึกการตั้งค่า
-                    </button>
-                  </div>
-                </form>
-              </div>
-
-              <!-- กล่องข้อมูลบัญชี & สถานะสมาชิกในทีม -->
-              <div class="lg:col-span-5 space-y-4">
-                <div class="bg-white p-5 rounded-2xl border border-slate-200/70 shadow-2xs space-y-3">
-                  <h4 class="text-sm font-bold text-slate-800">สรุปข้อมูลบัญชีของฉัน</h4>
-                  <div class="text-xs space-y-2 text-slate-600">
-                    <div class="flex justify-between py-1 border-b border-slate-100">
-                      <span class="text-slate-400">อีเมลบัญชี</span>
-                      <strong id="settings-account-email" class="text-slate-800 truncate max-w-[200px]">-</strong>
-                    </div>
-                    <div class="flex justify-between py-1 border-b border-slate-100">
-                      <span class="text-slate-400">งานที่ได้รับมอบหมาย</span>
-                      <strong id="settings-my-assigned-count" class="text-blue-700">0 งาน</strong>
-                    </div>
-                    <div class="flex justify-between py-1 border-b border-slate-100">
-                      <span class="text-slate-400">งานที่เสร็จแล้ว</span>
-                      <strong id="settings-my-done-count" class="text-emerald-700">0 งาน</strong>
-                    </div>
-                    <div class="flex justify-between py-1">
-                      <span class="text-slate-400">งานที่ฉันสั่งทีม</span>
-                      <strong id="settings-my-sent-count" class="text-slate-800">0 งาน</strong>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="bg-white p-5 rounded-2xl border border-slate-200/70 shadow-2xs">
-                  <h4 class="text-sm font-bold text-slate-800 mb-3">สถานะการทำงานของสมาชิกในทีม</h4>
-                  <div id="team-status-list" class="space-y-2.5 text-xs"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-
         </main>
       </div>
     </div>
@@ -818,6 +725,50 @@
       <div class="flex justify-end">
         <button type="button" onclick="closeNoteModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700">ปิด</button>
       </div>
+    </div>
+  </div>
+
+  <!-- หน้าต่าง Modal สำหรับแก้ไขโพสต์ Update Data -->
+  <div id="edit-updatedata-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 z-50" onclick="closeEditUpdateDataModal()">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200/80 w-full max-w-lg overflow-hidden" onclick="event.stopPropagation()">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+        <div>
+          <h3 class="text-base font-bold text-slate-800">แก้ไขโพสต์ Update Data</h3>
+          <p class="text-xs text-slate-400 mt-0.5">แก้ไขข้อมูลและรายละเอียดที่ต้องการอัปเดตให้ทีมทราบ</p>
+        </div>
+        <button type="button" onclick="closeEditUpdateDataModal()" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 transition" title="ปิดหน้าต่าง">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="edit-updatedata-form" class="p-6 space-y-4">
+        <input type="hidden" id="edit-ud-id">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">หัวข้อ <span class="text-rose-500">*</span></label>
+            <input type="text" id="edit-ud-title" required placeholder="หัวข้ออัปเดต" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">เรื่อง <span class="text-rose-500">*</span></label>
+            <input type="text" id="edit-ud-topic" required placeholder="เช่น แจ้งเปลี่ยนแบบ / ประชุมทีม" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">งาน / โครงการ (ถ้ามี)</label>
+          <input type="text" id="edit-ud-task" placeholder="ชื่อโครงการหรืองานที่เกี่ยวข้อง" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">รายละเอียด <span class="text-rose-500">*</span></label>
+          <textarea id="edit-ud-detail" rows="5" required placeholder="เขียนรายละเอียดที่ต้องการสื่อสารกับทีม..." class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl resize-y focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeEditUpdateDataModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-600 transition">ยกเลิก</button>
+          <button type="submit" id="save-edit-ud-btn" class="px-5 py-2 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white transition">บันทึกการแก้ไข</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -973,7 +924,6 @@
         document.getElementById('login-section').classList.add('hidden');
         document.getElementById('app-section').classList.remove('hidden');
         document.getElementById('current-user-email').textContent = user.email;
-        document.getElementById('settings-account-email').textContent = user.email;
         await loadUsers();
         listenToUserProfiles();
         listenToTasks();
@@ -1029,7 +979,7 @@
 
     window.switchView = function(viewName) {
       currentView = viewName;
-      ['overview-section', 'dispatch-section', 'checklist-section', 'newproject-section', 'updatedata-section', 'analytics-section', 'settings-section'].forEach(id => {
+      ['overview-section', 'dispatch-section', 'checklist-section', 'newproject-section', 'updatedata-section', 'analytics-section'].forEach(id => {
         document.getElementById(id)?.classList.add('hidden');
       });
 
@@ -1080,12 +1030,6 @@
         titleEl.textContent = 'Analytics (KPI)';
         subEl.textContent = 'รวบรวม Total Task และ Completed กรองตามโครงการ แบบบ้าน เดือน และปี พร้อม Export Excel';
         renderAnalyticsKpi();
-      } else if (viewName === 'settings') {
-        document.getElementById('settings-section').classList.remove('hidden');
-        titleEl.textContent = 'ตั้งค่า (Settings)';
-        subEl.textContent = 'เปลี่ยนรูปโปรไฟล์ ชื่อที่แสดง สถานะการทำงาน และดูสถานะทีม';
-        syncSettingsForm();
-        renderSettingsStatsAndTeam();
       }
     };
 
@@ -1121,10 +1065,6 @@
         });
         applyCurrentUserProfileUI();
         if (currentView === 'overview') renderOverview();
-        if (currentView === 'settings') {
-          syncSettingsForm();
-          renderSettingsStatsAndTeam();
-        }
       });
     }
 
@@ -1152,126 +1092,6 @@
         imgEl.classList.add('hidden');
         letterEl.classList.remove('hidden');
       }
-    }
-
-    function syncSettingsForm() {
-      if (!currentUser) return;
-      const emailKey = currentUser.email.toLowerCase();
-      const prof = userProfilesMap[emailKey] || {};
-      const displayName = prof.displayName || usersMap[currentUser.email] || currentUser.email.split('@')[0];
-      const workStatus = prof.workStatus || 'พร้อมรับงาน';
-      const statusNote = prof.statusNote || '';
-      const avatarUrl = prof.avatarUrl || '';
-
-      document.getElementById('settings-display-name').value = displayName;
-      document.getElementById('settings-work-status').value = workStatus;
-      document.getElementById('settings-status-note').value = statusNote;
-      avatarDraftBase64 = avatarUrl;
-
-      const sLetter = document.getElementById('settings-avatar-letter');
-      const sImg = document.getElementById('settings-avatar-img');
-      sLetter.textContent = displayName.charAt(0).toUpperCase();
-
-      if (avatarDraftBase64) {
-        sImg.src = avatarDraftBase64;
-        sImg.classList.remove('hidden');
-        sLetter.classList.add('hidden');
-      } else {
-        sImg.src = '';
-        sImg.classList.add('hidden');
-        sLetter.classList.remove('hidden');
-      }
-    }
-
-    document.getElementById('profile-avatar-input').addEventListener('change', async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      avatarDraftBase64 = await compressImageToBase64(file, 360, 0.78);
-      const sImg = document.getElementById('settings-avatar-img');
-      const sLetter = document.getElementById('settings-avatar-letter');
-      sImg.src = avatarDraftBase64;
-      sImg.classList.remove('hidden');
-      sLetter.classList.add('hidden');
-    });
-
-    document.getElementById('remove-avatar-btn').addEventListener('click', () => {
-      avatarDraftBase64 = '';
-      document.getElementById('profile-avatar-input').value = '';
-      const sImg = document.getElementById('settings-avatar-img');
-      const sLetter = document.getElementById('settings-avatar-letter');
-      sImg.src = '';
-      sImg.classList.add('hidden');
-      sLetter.classList.remove('hidden');
-    });
-
-    document.getElementById('profile-settings-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!currentUser) return;
-      const btn = document.getElementById('save-profile-settings-btn');
-      btn.disabled = true;
-      btn.textContent = 'กำลังบันทึก...';
-
-      try {
-        const displayName = document.getElementById('settings-display-name').value.trim();
-        const workStatus = document.getElementById('settings-work-status').value;
-        const statusNote = document.getElementById('settings-status-note').value.trim();
-
-        let finalAvatarUrl = avatarDraftBase64;
-        if (avatarDraftBase64 && avatarDraftBase64.startsWith('data:image')) {
-          finalAvatarUrl = await uploadTaskImage(avatarDraftBase64, `avatar-${currentUser.uid}.jpg`);
-        }
-
-        const docId = encodeURIComponent(currentUser.email.toLowerCase());
-        await setDoc(doc(db, "user_profiles", docId), {
-          email: currentUser.email,
-          displayName: displayName || currentUser.email,
-          workStatus,
-          statusNote,
-          avatarUrl: finalAvatarUrl || '',
-          updatedAt: new Date().toISOString()
-        }, { merge: true });
-
-        usersMap[currentUser.email] = displayName || currentUser.email;
-        showNotification('บันทึกโปรไฟล์และสถานะการทำงานเรียบร้อยแล้ว');
-      } catch (err) {
-        alert('บันทึกการตั้งค่าไม่สำเร็จ: ' + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'บันทึกการตั้งค่า';
-      }
-    });
-
-    function renderSettingsStatsAndTeam() {
-      if (!currentUser) return;
-      const myAssigned = allTasks.filter(t => t.assignedToEmail === currentUser.email);
-      const myDone = myAssigned.filter(t => t.status === 'done');
-      const mySent = allTasks.filter(t => t.assignedByEmail === currentUser.email);
-
-      document.getElementById('settings-my-assigned-count').textContent = `${myAssigned.length} งาน`;
-      document.getElementById('settings-my-done-count').textContent = `${myDone.length} งาน`;
-      document.getElementById('settings-my-sent-count').textContent = `${mySent.length} งาน`;
-
-      const teamListEl = document.getElementById('team-status-list');
-      const members = Object.values(userProfilesMap);
-      if (members.length === 0) {
-        teamListEl.innerHTML = `<div class="text-slate-400">คุณ: ${escapeHtml(getCurrentOperatorName())} (${escapeHtml(document.getElementById('sidebar-work-status').textContent)})</div>`;
-        return;
-      }
-
-      teamListEl.innerHTML = members.map(m => `
-        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center overflow-hidden shrink-0">
-              ${m.avatarUrl ? `<img src="${escapeHtml(m.avatarUrl)}" class="w-full h-full object-cover">` : escapeHtml((m.displayName || m.email || '?').charAt(0).toUpperCase())}
-            </div>
-            <div class="min-w-0">
-              <div class="font-semibold text-slate-800 truncate">${escapeHtml(m.displayName || m.email)}</div>
-              ${m.statusNote ? `<div class="text-[11px] text-slate-400 truncate">${escapeHtml(m.statusNote)}</div>` : ''}
-            </div>
-          </div>
-          <span class="text-[10px] font-semibold px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 shrink-0">${escapeHtml(m.workStatus || 'พร้อมรับงาน')}</span>
-        </div>
-      `).join('');
     }
 
     // ================= ANALYTICS (KPI) & EXCEL EXPORT =================
@@ -1483,21 +1303,91 @@
     let updateDataCache = [];
     window.loadUpdateDataPosts = async function() {
       const list = document.getElementById('update-data-posts');
-      const overviewList = document.getElementById('overview-update-data');
       try {
         const snap = await getDocs(query(collection(db, 'update_data_posts'), orderBy('createdAt', 'desc')));
         updateDataCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        const renderPost = p => `<article class="rounded-xl border border-slate-200 p-3.5 bg-slate-50"><div class="flex flex-wrap items-center justify-between gap-2"><h4 class="text-sm font-bold text-slate-800">${escapeHtml(p.title || '-')}</h4><span class="text-[10px] text-slate-400">${escapeHtml(p.createdAt?.toDate ? p.createdAt.toDate().toLocaleString('th-TH') : 'โพสต์ใหม่')}</span></div><div class="text-xs font-medium text-blue-700 mt-1">${escapeHtml(p.topic || '')}${p.task ? ' · ' + escapeHtml(p.task) : ''}</div><p class="text-sm text-slate-600 mt-2 whitespace-pre-wrap">${escapeHtml(p.detail || '')}</p><div class="text-[10px] text-slate-400 mt-3">โพสต์โดย ${escapeHtml(p.authorName || p.authorEmail || '-')}</div></article>`;
-        list.innerHTML = updateDataCache.length ? updateDataCache.map(renderPost).join('') : '<div class="text-sm text-slate-400 py-3">ยังไม่มีโพสต์ Update Data</div>';
-        overviewList.innerHTML = updateDataCache.slice(0,3).length ? updateDataCache.slice(0,3).map(renderPost).join('') : '<div class="text-xs text-slate-400">ยังไม่มีโพสต์อัปเดต</div>';
+        const renderPost = (p, showActions = false) => `<article class="rounded-xl border border-slate-200 p-3.5 bg-slate-50"><div class="flex flex-wrap items-center justify-between gap-2"><h4 class="text-sm font-bold text-slate-800">${escapeHtml(p.title || '-')}</h4><span class="text-[10px] text-slate-400">${escapeHtml(p.createdAt?.toDate ? p.createdAt.toDate().toLocaleString('th-TH') : 'โพสต์ใหม่')}</span></div><div class="text-xs font-medium text-blue-700 mt-1">${escapeHtml(p.topic || '')}${p.task ? ' · ' + escapeHtml(p.task) : ''}</div><p class="text-sm text-slate-600 mt-2 whitespace-pre-wrap">${escapeHtml(p.detail || '')}</p><div class="flex flex-wrap items-center justify-between gap-2 mt-3"><div class="text-[10px] text-slate-400">โพสต์โดย ${escapeHtml(p.authorName || p.authorEmail || '-')}</div>${showActions ? `<div class="flex gap-2"><button type="button" onclick="editUpdateDataPost('${p.id}')" class="px-2.5 py-1 rounded-lg text-xs bg-blue-50 text-blue-700 hover:bg-blue-100">แก้ไข</button><button type="button" onclick="deleteUpdateDataPost('${p.id}')" class="px-2.5 py-1 rounded-lg text-xs bg-rose-50 text-rose-600 hover:bg-rose-100">ลบ</button></div>` : ''}</div></article>`;
+        list.innerHTML = updateDataCache.length ? updateDataCache.map(p => renderPost(p, true)).join('') : '<div class="text-sm text-slate-400 py-3">ยังไม่มีโพสต์ Update Data</div>';
         const mainOverviewList = document.getElementById('overview-update-data-main');
-        if (mainOverviewList) mainOverviewList.innerHTML = updateDataCache.slice(0,4).length ? updateDataCache.slice(0,4).map(renderPost).join('') : '<div class="text-xs text-slate-400">ยังไม่มีโพสต์อัปเดต</div>';
+        if (mainOverviewList) mainOverviewList.innerHTML = updateDataCache.slice(0,4).length ? updateDataCache.slice(0,4).map(p => renderPost(p, false)).join('') : '<div class="text-xs text-slate-400">ยังไม่มีโพสต์อัปเดต</div>';
       } catch (err) {
         list.innerHTML = '<div class="text-sm text-rose-500">โหลดโพสต์ไม่สำเร็จ ตรวจสอบสิทธิ์ Firestore หรือการเชื่อมต่อ</div>';
-        overviewList.innerHTML = '<div class="text-xs text-slate-400">ไม่สามารถโหลดข้อมูลอัปเดตได้</div>';
+        const mainOverviewList = document.getElementById('overview-update-data-main');
+        if (mainOverviewList) mainOverviewList.innerHTML = '<div class="text-xs text-slate-400">ไม่สามารถโหลดข้อมูลอัปเดตได้</div>';
         console.error('loadUpdateDataPosts error', err);
       }
     };
+    // เปิด Modal แก้ไขโพสต์ Update Data ที่เลือก
+    window.editUpdateDataPost = function(postId) {
+      const post = updateDataCache.find(p => p.id === postId);
+      if (!post) return alert('ไม่พบโพสต์นี้ กรุณากดรีเฟรชข้อมูล');
+
+      document.getElementById('edit-ud-id').value = post.id;
+      document.getElementById('edit-ud-title').value = post.title || '';
+      document.getElementById('edit-ud-topic').value = post.topic || '';
+      document.getElementById('edit-ud-task').value = post.task || '';
+      document.getElementById('edit-ud-detail').value = post.detail || '';
+      document.getElementById('edit-updatedata-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('edit-ud-title').focus(), 50);
+    };
+
+    window.closeEditUpdateDataModal = function() {
+      document.getElementById('edit-updatedata-modal').classList.add('hidden');
+    };
+
+    document.getElementById('edit-updatedata-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const postId = document.getElementById('edit-ud-id').value;
+      const title = document.getElementById('edit-ud-title').value.trim();
+      const topic = document.getElementById('edit-ud-topic').value.trim();
+      const task = document.getElementById('edit-ud-task').value.trim();
+      const detail = document.getElementById('edit-ud-detail').value.trim();
+
+      if (!title || !topic || !detail) {
+        alert('กรุณากรอกหัวข้อ เรื่อง และรายละเอียดให้ครบ');
+        return;
+      }
+
+      const btn = document.getElementById('save-edit-ud-btn');
+      btn.disabled = true;
+      btn.textContent = 'กำลังบันทึก...';
+
+      try {
+        await updateDoc(doc(db, 'update_data_posts', postId), {
+          title,
+          topic,
+          task,
+          detail,
+          updatedAt: serverTimestamp()
+        });
+        closeEditUpdateDataModal();
+        showNotification('แก้ไขโพสต์ Update Data เรียบร้อยแล้ว');
+        await loadUpdateDataPosts();
+      } catch (err) {
+        console.error('editUpdateDataPost error', err);
+        alert('แก้ไขโพสต์ไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ Firestore');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'บันทึกการแก้ไข';
+      }
+    });
+
+    // ลบโพสต์ Update Data ที่เลือก
+    window.deleteUpdateDataPost = async function(postId) {
+      const post = updateDataCache.find(p => p.id === postId);
+      if (!post) return alert('ไม่พบโพสต์นี้ กรุณากดรีเฟรชข้อมูล');
+      if (!confirm(`ยืนยันลบโพสต์ "${post.title || 'Update Data'}" หรือไม่? การลบนี้ไม่สามารถย้อนกลับได้`)) return;
+
+      try {
+        await deleteDoc(doc(db, 'update_data_posts', postId));
+        showNotification('ลบโพสต์ Update Data เรียบร้อยแล้ว');
+        await loadUpdateDataPosts();
+      } catch (err) {
+        console.error('deleteUpdateDataPost error', err);
+        alert('ลบโพสต์ไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ Firestore');
+      }
+    };
+
     document.getElementById('update-data-form').addEventListener('submit', async e => {
       e.preventDefault();
       if (!currentUser) return alert('กรุณาเข้าสู่ระบบก่อนโพสต์');
@@ -1768,6 +1658,7 @@
       } catch (err) {
         select.innerHTML = '<option value="">โหลดรายชื่อไม่สำเร็จ (ตรวจสอบสิทธิ์ Firestore)</option>';
       }
+      applyCurrentUserProfileUI();
     }
 
     function getCurrentOperatorName() {
@@ -2117,6 +2008,8 @@
     document.getElementById('refresh-sheet-btn').addEventListener('click', fetchSheetChecklistData);
 
     const NEW_PROJECT_GROUPS = ['งานโครงสร้าง', 'งานสถาปัตยกรรม 1', 'งานสถาปัตยกรรม 2', 'งานสถาปัตยกรรม 3', 'งานสถาปัตยกรรม 4'];
+    let isNewProjectEditMode = false;
+
     function listenToNewProjectGroupings() {
       onSnapshot(collection(db, 'new_project_groupings'), snap => {
         newProjectGroupingMap = {};
@@ -2144,6 +2037,43 @@
       if ((proj?.models || []).some(m => m.sheetName === oldModel)) modelSel.value = oldModel;
       newProjectDraft.clear(); renderNewProject();
     }
+
+    document.getElementById('np-edit-mode-btn').addEventListener('click', () => {
+      isNewProjectEditMode = !isNewProjectEditMode;
+      const btn = document.getElementById('np-edit-mode-btn');
+      const badge = document.getElementById('np-edit-badge');
+      if (isNewProjectEditMode) {
+        btn.className = "px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white transition flex items-center gap-1.5 shadow-2xs";
+        btn.querySelector('span').textContent = 'เสร็จสิ้นการแก้ไข';
+        badge.classList.remove('hidden');
+      } else {
+        btn.className = "px-3.5 py-2 rounded-xl text-xs font-semibold border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 transition flex items-center gap-1.5";
+        btn.querySelector('span').textContent = 'แก้ไขหมวดหมู่';
+        badge.classList.add('hidden');
+      }
+      renderNewProject();
+    });
+
+    window.changeSavedTaskGroup = async function(key, newGroup) {
+      if (!newProjectGroupingMap[key]) return;
+      try {
+        if (newGroup === '__UNASSIGN__') {
+          await deleteDoc(doc(db, 'new_project_groupings', key));
+          showNotification('นำงานออกจากหมวดหมู่เรียบร้อยแล้ว');
+        } else {
+          await updateDoc(doc(db, 'new_project_groupings', key), {
+            group: newGroup,
+            updatedBy: currentUser?.email || '',
+            updatedAt: serverTimestamp()
+          });
+          showNotification(`ย้ายไปที่ "${newGroup}" เรียบร้อยแล้ว`);
+        }
+      } catch (err) {
+        console.error(err);
+        alert('แก้ไขหมวดหมู่ไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ Firestore');
+      }
+    };
+
     function renderNewProject() {
       const project = document.getElementById('np-project')?.value || '';
       const sheetName = document.getElementById('np-model')?.value || '';
@@ -2154,8 +2084,18 @@
       const left = document.getElementById('np-left-list');
       const right = document.getElementById('np-right-list');
       if (!left || !right) return;
-      if (!model) { left.innerHTML = '<p class="text-xs text-slate-400">เลือกโครงการและแบบบ้านก่อน</p>'; right.innerHTML = '<p class="text-xs text-slate-400">ยังไม่มีรายการ</p>'; document.getElementById('np-left-count').textContent=''; document.getElementById('np-right-count').textContent=''; return; }
+      if (!model) {
+        left.innerHTML = '<p class="text-xs text-slate-400">เลือกโครงการและแบบบ้านก่อน</p>';
+        right.innerHTML = '<p class="text-xs text-slate-400">ยังไม่มีรายการ</p>';
+        document.getElementById('np-left-count').textContent='';
+        document.getElementById('np-right-count').textContent='';
+        document.getElementById('np-submit').disabled = true;
+        return;
+      }
+
       const available = [], assigned = [];
+      let newDraftCount = 0;
+
       tasks.forEach(task => {
         const key = newProjectTaskKey(project, model.modelName, task);
         const saved = newProjectGroupingMap[key];
@@ -2163,17 +2103,67 @@
         const completionDate = task.steps?.checkSetup?.status === 'ตรวจสอบแล้ว' ? (task.steps?.checkSetup?.date || '') : '';
         const status = info.isCompleted ? 'Complete' : 'Not Complete';
         const row = { task, key, saved, info, status, completionDate };
-        if (saved) { if (saved.group === group) assigned.push(row); }
-        else if (newProjectDraft.has(key)) assigned.push(row);
-        else available.push(row);
+
+        if (saved) {
+          if (saved.group === group) assigned.push(row);
+        } else if (newProjectDraft.has(key)) {
+          assigned.push(row);
+          newDraftCount++;
+        } else {
+          available.push(row);
+        }
       });
-      const card = (r, inRight) => `<div class="flex items-start justify-between gap-3 p-3 rounded-xl border ${r.saved ? 'bg-slate-100 border-slate-200' : inRight ? 'bg-blue-50 border-blue-200' : 'bg-white border-slate-200'}"><div class="min-w-0"><div class="text-sm font-medium text-slate-800 break-words">${escapeHtml(String(r.task.taskName || 'งานไม่มีชื่อ').split('(')[0].split('（')[0].trim())}</div><div class="flex flex-wrap gap-2 mt-1 text-[11px]"><span class="px-2 py-0.5 rounded-full ${r.info.isCompleted ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${r.status}</span>${r.saved ? `<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">จัดไว้ใน ${escapeHtml(r.saved.group)}</span>` : ''}<span class="text-slate-400">วันที่จบ: ${escapeHtml(r.completionDate || '-')}</span></div></div><button type="button" data-np-toggle="${escapeHtml(r.key)}" ${r.saved ? 'disabled title="บันทึกแล้ว ย้ายหมวดไม่ได้"' : ''} class="shrink-0 w-12 h-7 rounded-full relative ${r.saved ? 'bg-slate-300 cursor-not-allowed' : inRight ? 'bg-blue-600' : 'bg-slate-300 hover:bg-slate-400'}"><span class="absolute top-1 w-5 h-5 rounded-full bg-white shadow ${inRight ? 'left-6' : 'left-1'}"></span></button></div>`;
+
+      const card = (r, inRight) => {
+        const cleanTitle = escapeHtml(String(r.task.taskName || 'งานไม่มีชื่อ').split('(')[0].split('（')[0].trim());
+        const editControlsHtml = (r.saved && isNewProjectEditMode) ? `
+          <div class="mt-2 pt-2 border-t border-slate-200/80 flex flex-wrap items-center gap-2">
+            <span class="text-[11px] text-slate-500">ย้ายหมวด:</span>
+            <select onchange="changeSavedTaskGroup('${escapeHtml(r.key)}', this.value)" class="text-xs px-2 py-1 rounded-lg border border-amber-300 bg-white text-slate-700 focus:outline-none focus:ring-1 focus:ring-amber-500">
+              ${NEW_PROJECT_GROUPS.map(g => `<option value="${escapeHtml(g)}" ${r.saved.group === g ? 'selected' : ''}>${escapeHtml(g)}</option>`).join('')}
+              <option value="__UNASSIGN__" class="text-rose-600">-- นำออกจากหมวดหมู่ --</option>
+            </select>
+          </div>
+        ` : '';
+
+        const actionBtnHtml = r.saved
+          ? (isNewProjectEditMode
+              ? `<button type="button" onclick="changeSavedTaskGroup('${escapeHtml(r.key)}', '__UNASSIGN__')" title="นำออกจาก Group นี้" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition">นำออก</button>`
+              : `<span class="shrink-0 text-[11px] px-2 py-1 rounded-lg bg-slate-200/80 text-slate-600 font-medium">บันทึกแล้ว</span>`)
+          : `<button type="button" data-np-toggle="${escapeHtml(r.key)}" class="shrink-0 w-12 h-7 rounded-full relative transition ${inRight ? 'bg-blue-600' : 'bg-slate-300 hover:bg-slate-400'}"><span class="absolute top-1 w-5 h-5 rounded-full bg-white shadow transition-all ${inRight ? 'left-6' : 'left-1'}"></span></button>`;
+
+        return `
+          <div class="p-3 rounded-xl border ${r.saved ? (isNewProjectEditMode ? 'bg-amber-50/50 border-amber-200' : 'bg-slate-100 border-slate-200') : inRight ? 'bg-blue-50 border-blue-200' : 'bg-white border-slate-200'}">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <div class="text-sm font-medium text-slate-800 break-words">${cleanTitle}</div>
+                <div class="flex flex-wrap gap-2 mt-1 text-[11px]">
+                  <span class="px-2 py-0.5 rounded-full ${r.info.isCompleted ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${r.status}</span>
+                  ${r.saved ? `<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 font-medium">จัดไว้ใน ${escapeHtml(r.saved.group)}</span>` : (inRight ? `<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 font-medium">รอการบันทึก</span>` : '')}
+                  <span class="text-slate-400">วันที่จบ: ${escapeHtml(r.completionDate || '-')}</span>
+                </div>
+              </div>
+              ${actionBtnHtml}
+            </div>
+            ${editControlsHtml}
+          </div>
+        `;
+      };
+
       left.innerHTML = available.length ? available.map(r => card(r,false)).join('') : '<p class="text-xs text-slate-400 p-2">ไม่มีงานที่ยังไม่ได้จัดหมวด</p>';
       right.innerHTML = assigned.length ? assigned.map(r => card(r,true)).join('') : '<p class="text-xs text-slate-400 p-2">ยังไม่ได้เลือกงานเข้ากลุ่มนี้</p>';
       document.getElementById('np-left-count').textContent = `(${available.length})`;
       document.getElementById('np-right-count').textContent = `(${assigned.length})`;
-      document.getElementById('np-submit').disabled = !project || !model || assigned.length === 0 || assigned.some(r => r.saved);
-      document.getElementById('np-hint').textContent = newProjectGroupingsLoaded ? 'บันทึกแล้วจะล็อกงานถาวรใน Group ที่เลือก' : 'กำลังโหลดข้อมูลการจัดหมวดจากระบบ...';
+
+      const submitBtn = document.getElementById('np-submit');
+      submitBtn.disabled = !project || !model || newDraftCount === 0;
+      submitBtn.textContent = newDraftCount > 0 ? `Submit / บันทึกหมวดงาน (${newDraftCount} รายการใหม่)` : 'Submit / บันทึกหมวดงาน';
+
+      document.getElementById('np-hint').textContent = !newProjectGroupingsLoaded
+        ? 'กำลังโหลดข้อมูลการจัดหมวดจากระบบ...'
+        : isNewProjectEditMode
+          ? 'โหมดแก้ไขเปิดอยู่: สามารถเปลี่ยน Group ของงานที่บันทึกไปแล้ว หรือกด "นำออก" ได้ทันที'
+          : 'หากมีงานใหม่เพิ่มเข้ามาใน Checklist สามารถเลือกเพิ่มเข้า Group และกด Submit บันทึกซ้ำได้ตลอด';
     }
     document.getElementById('np-project').addEventListener('change', populateNewProjectModels);
     document.getElementById('np-model').addEventListener('change', () => { newProjectDraft.clear(); renderNewProject(); });
@@ -2195,14 +2185,33 @@
       if (!currentUser || !model || !newProjectDraft.size) return;
       const btn = document.getElementById('np-submit'); btn.disabled = true; btn.textContent = 'กำลังบันทึก...';
       try {
+        let savedCount = 0;
         for (const task of model.tasks) {
           const key = newProjectTaskKey(project, model.modelName, task);
           if (!newProjectDraft.has(key) || newProjectGroupingMap[key]) continue;
-          await setDoc(doc(db, 'new_project_groupings', key), { projectName: project, modelName: model.modelName, sheetName: model.sheetName, taskName: task.taskName || '', taskRow: task.row || null, group, status: analyzeSheetTaskProgress(task).isCompleted ? 'Complete' : 'Not Complete', completionDate: task.steps?.checkSetup?.status === 'ตรวจสอบแล้ว' ? (task.steps?.checkSetup?.date || '') : '', createdBy: currentUser.email, createdAt: serverTimestamp() });
+          await setDoc(doc(db, 'new_project_groupings', key), {
+            projectName: project,
+            modelName: model.modelName,
+            sheetName: model.sheetName,
+            taskName: task.taskName || '',
+            taskRow: task.row || null,
+            group,
+            status: analyzeSheetTaskProgress(task).isCompleted ? 'Complete' : 'Not Complete',
+            completionDate: task.steps?.checkSetup?.status === 'ตรวจสอบแล้ว' ? (task.steps?.checkSetup?.date || '') : '',
+            createdBy: currentUser.email,
+            createdAt: serverTimestamp()
+          });
+          savedCount++;
         }
-        newProjectDraft.clear(); showNotification('บันทึกการจัดหมวดงานเรียบร้อย'); renderNewProject();
-      } catch (err) { console.error(err); showNotification('บันทึกไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ Firestore'); }
-      finally { btn.textContent = 'Submit / บันทึกหมวดงาน'; renderNewProject(); }
+        newProjectDraft.clear();
+        showNotification(`บันทึกการจัดหมวดงานเพิ่ม ${savedCount} รายการเรียบร้อย`);
+        renderNewProject();
+      } catch (err) {
+        console.error(err);
+        showNotification('บันทึกไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ Firestore');
+      } finally {
+        renderNewProject();
+      }
     });
 
     function analyzeSheetTaskProgress(task) {
@@ -2723,7 +2732,6 @@
         if (currentView === 'overview') renderOverview();
         if (currentView === 'dispatch') renderTasks();
         if (currentView === 'analytics') renderAnalyticsKpi();
-        if (currentView === 'settings') renderSettingsStatsAndTeam();
       });
     }
 
