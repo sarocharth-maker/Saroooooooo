@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ระบบบริหารงานทีม BOQ</title>
+  <title>ระบบบริหารงานทีม BOQ (v13)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -1025,7 +1025,7 @@
       copyBoq: ['', 'คำนวณใหม่', 'Copy BOQ / Task งาน', 'ติดปัญหา'],
       calc: ['', 'รอคำนวณ', 'เสร็จแล้ว', 'ติดปัญหา'],
       pu01: ['', 'ไม่ขอ PU01', 'รอขอ PU01', 'ขอ PU01 แล้ว', 'ติดปัญหา'],
-      review: ['', 'รอตรวจงาน', 'แก้ไข', 'ตรวจแล้ว'],
+      review: ['', 'รอตรวจสอบ', 'แก้ไข', 'ตรวจแล้ว'],
       setup: ['', 'รอตั้งค่า', 'ตั้งค่าแล้ว', 'แก้ไข'],
       checkSetup: ['', 'รอตรวจตั้งค่า', 'ตรวจสอบแล้ว', 'แก้ไข']
     };
@@ -1034,23 +1034,60 @@
       return Boolean(GOOGLE_SHEET_API_URL && !GOOGLE_SHEET_API_URL.includes('วาง_URL') && GOOGLE_SHEET_API_URL.startsWith('http'));
     }
 
-    async function postToSheetApi(payload) {
-      const res = await fetch(GOOGLE_SHEET_API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
+    // คิวส่งคำขอทีละรายการ (Sequential Queue) เพื่อไม่ให้ POST ชนกันบน Google Apps Script
+    let sheetPostQueue = Promise.resolve();
+    let pendingSheetPostCount = 0;
+    let debouncedSilentSyncTimer = null;
+
+    function scheduleDebouncedSilentSync(delayMs = 1500) {
+      if (debouncedSilentSyncTimer) clearTimeout(debouncedSilentSyncTimer);
+      debouncedSilentSyncTimer = setTimeout(() => {
+        if (pendingSheetPostCount > 0) {
+          scheduleDebouncedSilentSync(1000);
+          return;
+        }
+        fetchSheetChecklistData({ silent: true, preserveScroll: true });
+      }, delayMs);
+    }
+
+    function postToSheetApi(payload) {
+      pendingSheetPostCount++;
+      const runRequest = async () => {
+        let lastErr = null;
+        for (let attempt = 1; attempt <= 2; attempt++) {
+          try {
+            const res = await fetch(GOOGLE_SHEET_API_URL, {
+              method: 'POST',
+              redirect: 'follow',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify(payload)
+            });
+            const rawText = await res.text();
+            let data;
+            try {
+              data = JSON.parse(rawText);
+            } catch {
+              throw new Error('Apps Script ตอบกลับไม่ถูกต้อง กรุณาตรวจสอบการ Deploy เป็น Web App (สิทธิ์ Anyone)');
+            }
+            if (!data.ok) {
+              throw new Error(data.error || 'ดำเนินการไม่สำเร็จ');
+            }
+            return data;
+          } catch (err) {
+            lastErr = err;
+            if (attempt < 2) {
+              await new Promise(r => setTimeout(r, 600));
+            }
+          }
+        }
+        throw lastErr;
+      };
+
+      const queuedTask = sheetPostQueue.then(runRequest, runRequest).finally(() => {
+        pendingSheetPostCount = Math.max(0, pendingSheetPostCount - 1);
       });
-      const rawText = await res.text();
-      let data;
-      try {
-        data = JSON.parse(rawText);
-      } catch {
-        throw new Error('Apps Script ตอบกลับไม่ถูกต้อง กรุณาตรวจสอบการ Deploy เป็น Web App (สิทธิ์ Anyone)');
-      }
-      if (!data.ok) {
-        throw new Error(data.error || 'ดำเนินการไม่สำเร็จ');
-      }
-      return data;
+      sheetPostQueue = queuedTask.catch(() => {});
+      return queuedTask;
     }
 
     onAuthStateChanged(auth, async (user) => {
@@ -2332,7 +2369,7 @@
     document.getElementById('cancel-issue-reason-btn').addEventListener('click', () => {
       pendingIssueChange = null;
       document.getElementById('issue-reason-modal').classList.add('hidden');
-      renderChecklist();
+      renderChecklistPreserveScroll();
     });
 
     document.getElementById('issue-reason-form').addEventListener('submit', async (e) => {
@@ -2345,6 +2382,38 @@
       await commitStepStatusChange(sheetName, row, stepKey, newStatus, reason, null);
     });
 
+    function applyOptimisticStepUpdate(sheetName, row, stepKey, newStatus, operatorName) {
+      const todayKey = new Date().toISOString().slice(0, 10);
+      const nowLabel = new Date().toLocaleString('th-TH');
+      sheetProjectsData.forEach(p => {
+        p.models.forEach(m => {
+          if (m.sheetName !== sheetName) return;
+          m.tasks.forEach(task => {
+            if (Number(task.row) !== Number(row)) return;
+            if (!task.steps) task.steps = {};
+            const prevStep = task.steps[stepKey] || {};
+            task.steps[stepKey] = {
+              ...prevStep,
+              status: newStatus,
+              date: newStatus ? (prevStep.date || todayKey) : ''
+            };
+            task.updatedBy = operatorName;
+            task.updatedAt = nowLabel;
+          });
+        });
+      });
+    }
+
+    function renderChecklistPreserveScroll() {
+      const prevScrollY = window.scrollY;
+      const prevContainerScrollTop = checklistContentEl ? checklistContentEl.scrollTop : 0;
+      renderChecklist();
+      requestAnimationFrame(() => {
+        if (checklistContentEl) checklistContentEl.scrollTop = prevContainerScrollTop;
+        window.scrollTo({ top: prevScrollY, behavior: 'instant' });
+      });
+    }
+
     async function commitStepStatusChange(sheetName, row, stepKey, newStatus, reasonText, selectEl) {
       if (!isSheetApiConfigured()) {
         alert('กรุณาตั้งค่า GOOGLE_SHEET_API_URL ก่อนครับ');
@@ -2355,6 +2424,13 @@
       const operator = getCurrentOperatorName();
       const nowStr = new Date().toLocaleString('th-TH');
       const noteKey = `${sheetName}__${row}__${stepKey}`;
+
+      // อัปเดตสถานะบนหน้าจอทันที (Optimistic UI) และคงตำแหน่งเลื่อนหน้าจอเดิมไว้
+      applyOptimisticStepUpdate(sheetName, row, stepKey, newStatus, operator);
+      if (currentView === 'checklist') {
+        renderChecklistPreserveScroll();
+      }
+      showNotification(`อัปเดต "${STEP_LABELS[stepKey] || stepKey}" เป็น "${newStatus || 'ว่าง'}" แล้ว`);
 
       try {
         await postToSheetApi({
@@ -2367,7 +2443,7 @@
         });
 
         if (reasonText) {
-          await setDoc(doc(db, "checklist_step_notes", encodeURIComponent(noteKey)), {
+          setDoc(doc(db, "checklist_step_notes", encodeURIComponent(noteKey)), {
             sheetName,
             row,
             stepKey,
@@ -2375,9 +2451,9 @@
             reason: reasonText,
             author: operator,
             updatedAt: nowStr
-          });
+          }).catch(e => console.warn('note write:', e));
         } else {
-          await setDoc(doc(db, "checklist_step_notes", encodeURIComponent(noteKey)), {
+          setDoc(doc(db, "checklist_step_notes", encodeURIComponent(noteKey)), {
             sheetName,
             row,
             stepKey,
@@ -2385,30 +2461,29 @@
             reason: checklistNotesMap[encodeURIComponent(noteKey)]?.reason || '',
             author: operator,
             updatedAt: nowStr
-          }, { merge: true });
+          }, { merge: true }).catch(e => console.warn('note merge:', e));
         }
 
-        try {
-          await addDoc(collection(db, "checklist_activity_logs"), {
-            sheetName,
-            row,
-            stepKey,
-            stepLabel: STEP_LABELS[stepKey] || stepKey,
-            status: newStatus || 'ล้างสถานะ',
-            reason: reasonText || '',
-            actorName: operator,
-            actorEmail: currentUser?.email || '',
-            timeLabel: formatTimelineDateTime(Date.now()),
-            timestampMs: Date.now(),
-            createdAt: serverTimestamp()
-          });
-        } catch (logErr) {
-          console.warn('Write checklist_activity_logs (updateStep):', logErr);
-        }
+        addDoc(collection(db, "checklist_activity_logs"), {
+          sheetName,
+          row,
+          stepKey,
+          stepLabel: STEP_LABELS[stepKey] || stepKey,
+          status: newStatus || 'ล้างสถานะ',
+          reason: reasonText || '',
+          actorName: operator,
+          actorEmail: currentUser?.email || '',
+          timeLabel: formatTimelineDateTime(Date.now()),
+          timestampMs: Date.now(),
+          createdAt: serverTimestamp()
+        }).catch(logErr => console.warn('Write checklist_activity_logs (updateStep):', logErr));
 
-        await fetchSheetChecklistData();
+        // หน่วงซิงก์ข้อมูลชีตเบื้องหลังหลังคิวส่งเสร็จ เพื่อไม่ให้ GET ชนกับ POST จนเกิด Failed to fetch
+        scheduleDebouncedSilentSync(1500);
       } catch (err) {
-        alert('อัปสถานะไม่สำเร็จ: ' + err.message);
+        alert('อัปสถานะลง Google Sheet ไม่สำเร็จ: ' + err.message + ' กำลังดึงข้อมูลล่าสุดกลับมา');
+        await fetchSheetChecklistData({ silent: false, preserveScroll: true });
+      } finally {
         if (selectEl) selectEl.disabled = false;
       }
     }
@@ -2503,16 +2578,23 @@
       };
     }
 
-    async function fetchSheetChecklistData() {
+    async function fetchSheetChecklistData(options = {}) {
+      const { silent = false, preserveScroll = false } = options;
+      if (silent && pendingSheetPostCount > 0) {
+        scheduleDebouncedSilentSync(1200);
+        return;
+      }
       if (!isSheetApiConfigured()) {
         sheetLoadError = 'กรุณานำ URL ของ Google Apps Script Web App มาใส่ในตัวแปร GOOGLE_SHEET_API_URL ในไฟล์ก่อนครับ';
         if (currentView === 'checklist') renderChecklist();
         return;
       }
 
-      isLoadingSheet = true;
+      if (!silent) {
+        isLoadingSheet = true;
+      }
       sheetLoadError = '';
-      if (currentView === 'checklist') renderChecklist();
+      if (!silent && currentView === 'checklist') renderChecklist();
 
       try {
         const res = await fetch(GOOGLE_SHEET_API_URL);
@@ -2550,7 +2632,10 @@
         document.getElementById('sidebar-sheet-hint').textContent = 'เชื่อมต่อชีตไม่สำเร็จ';
       } finally {
         isLoadingSheet = false;
-        if (currentView === 'checklist') renderChecklist();
+        if (currentView === 'checklist') {
+          if (preserveScroll) renderChecklistPreserveScroll();
+          else renderChecklist();
+        }
         if (currentView === 'smartcheck') renderSmartCheckPage();
         if (currentView === 'newproject') { populateNewProjectSelectors(); renderNewProject(); }
         if (currentView === 'overview') renderOverview();
