@@ -77,6 +77,14 @@
               <span>เช็คลิสต์แบบบ้าน</span>
             </button>
 
+            <button type="button" data-nav="smartcheck" class="nav-link w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+              <div class="flex items-center gap-3 min-w-0">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                <span class="truncate">BOQ smartCheck</span>
+              </div>
+              <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 font-semibold shrink-0">Pre-Check</span>
+            </button>
+
             <button type="button" data-nav="newproject" class="nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>
               <span>New Project</span>
@@ -544,6 +552,75 @@
             <div id="checklist-content"></div>
           </div>
 
+          <!-- ================= ระบบใหม่: BOQ smartCheck (สร้างเช็คลิสต์เตือนตัวเอง) ================= -->
+          <div id="smartcheck-section" class="hidden space-y-4">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/70 shadow-2xs">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h3 class="text-lg font-bold text-slate-800">BOQ smartCheck</h3>
+                    <span class="text-xs px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-medium">เช็คลิสต์เตือนตัวเอง • เช็คชั่วคราวไม่เก็บประวัติ</span>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-1">เริ่มจากหน้าว่างเปล่า กดปุ่มสร้างเช็คลิสต์ของงานที่ต้องการ แล้วพิมพ์ข้อเตือนไว้เตือนตัวเองได้เลย</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" id="sc-open-create-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition">
+                    <span>+ สร้างเช็คลิสต์งาน</span>
+                  </button>
+                  <button type="button" id="sc-clear-ticks-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                    <span>ล้างติ๊ก</span>
+                  </button>
+                </div>
+              </div>
+
+              <div id="sc-create-box" class="hidden mt-4 p-4 rounded-2xl bg-blue-50/70 border border-blue-200">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-xs font-bold text-blue-900">สร้างเช็คลิสต์งาน / เพิ่มข้อเตือนตัวเอง</span>
+                  <button type="button" id="sc-close-create-btn" class="text-xs text-slate-500 hover:text-slate-800">ปิด</button>
+                </div>
+                <form id="sc-create-form" class="grid grid-cols-1 sm:grid-cols-12 gap-3 text-xs">
+                  <div class="sm:col-span-4">
+                    <label class="block text-slate-600 mb-1">ชื่องาน <span class="text-rose-500">*</span></label>
+                    <input type="text" id="sc-input-job" list="sc-job-datalist" required placeholder="พิมพ์ชื่องานที่ต้องการ" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <datalist id="sc-job-datalist"></datalist>
+                  </div>
+                  <div class="sm:col-span-8">
+                    <label class="block text-slate-600 mb-1">ข้อความเตือนตัวเอง <span class="text-rose-500">*</span></label>
+                    <input type="text" id="sc-input-note" required placeholder="พิมพ์สิ่งที่อยากเตือนตัวเองก่อนส่งงาน..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  </div>
+                  <div class="sm:col-span-12 flex justify-end gap-2">
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold transition">บันทึกข้อเตือน</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+              <div class="lg:col-span-4 bg-white p-4 rounded-2xl border border-slate-200/70 shadow-2xs">
+                <div class="flex items-center justify-between mb-3">
+                  <h4 class="text-sm font-bold text-slate-800">เช็คลิสต์งานของฉัน</h4>
+                  <span id="sc-job-count" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium">0 งาน</span>
+                </div>
+                <div id="sc-job-list" class="space-y-1.5">
+                  <div class="text-xs text-slate-400 text-center py-6">ยังไม่มีเช็คลิสต์งาน</div>
+                </div>
+              </div>
+
+              <div class="lg:col-span-8 bg-white p-5 rounded-2xl border border-slate-200/70 shadow-2xs">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
+                  <div>
+                    <h4 id="sc-active-job-title" class="text-base font-bold text-slate-800">ยังไม่ได้เลือกงาน</h4>
+                    <p id="sc-active-job-meta" class="text-xs text-slate-400 mt-0.5">กดปุ่ม "+ สร้างเช็คลิสต์งาน" เพื่อเริ่มสร้างรายการเตือนตัวเอง</p>
+                  </div>
+                  <span id="sc-tick-summary" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-semibold">ติ๊กแล้ว 0 / 0</span>
+                </div>
+                <div id="sc-reminder-list" class="space-y-2.5">
+                  <div class="text-xs text-slate-400 text-center py-8">ยังไม่มีรายการข้อเตือน</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <!-- ================= ระบบที่ 3: ANALYTICS (KPI) ตามสเก็ตช์ ================= -->
 
           <!-- New Project: จัดหมวดงานจาก Checklist -->
@@ -890,9 +967,9 @@
       copyBoq: ['', 'คำนวณใหม่', 'Copy BOQ / Task งาน', 'ติดปัญหา'],
       calc: ['', 'รอคำนวณ', 'เสร็จแล้ว', 'ติดปัญหา'],
       pu01: ['', 'ไม่ขอ PU01', 'รอขอ PU01', 'ขอ PU01 แล้ว', 'ติดปัญหา'],
-      review: ['', 'รอตรวจงาน', 'แก้ไข', 'ตรวจแล้ว'],
+      review: ['', 'รอตรวจสอบ', 'แก้ไข', 'ตรวจแล้ว'],
       setup: ['', 'รอตั้งค่า', 'ตั้งค่าแล้ว', 'แก้ไข'],
-      checkSetup: ['', 'รอตรวจตั้งค่า', 'ตรวจสอบแล้ว', 'แก้ไข']
+      checkSetup: ['', 'รอตรวจสอบ', 'ตรวจสอบแล้ว', 'แก้ไข']
     };
 
     function isSheetApiConfigured() {
@@ -979,15 +1056,22 @@
 
     window.switchView = function(viewName) {
       currentView = viewName;
-      ['overview-section', 'dispatch-section', 'checklist-section', 'newproject-section', 'updatedata-section', 'analytics-section'].forEach(id => {
+      ['overview-section', 'dispatch-section', 'checklist-section', 'smartcheck-section', 'newproject-section', 'updatedata-section', 'analytics-section'].forEach(id => {
         document.getElementById(id)?.classList.add('hidden');
       });
 
       document.querySelectorAll('.nav-link').forEach(btn => {
         const active = btn.dataset.nav === viewName;
-        btn.className = active
-          ? "nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-blue-600 text-white transition"
-          : "nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition";
+        const isSmartCheck = btn.dataset.nav === 'smartcheck';
+        if (isSmartCheck) {
+          btn.className = active
+            ? "nav-link w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-blue-600 text-white transition"
+            : "nav-link w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition";
+        } else {
+          btn.className = active
+            ? "nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-blue-600 text-white transition"
+            : "nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition";
+        }
       });
 
       const titleEl = document.getElementById('top-title');
@@ -1013,6 +1097,11 @@
           populateSheetSelect();
           renderChecklist();
         }
+      } else if (viewName === 'smartcheck') {
+        document.getElementById('smartcheck-section').classList.remove('hidden');
+        titleEl.textContent = 'BOQ smartCheck';
+        subEl.textContent = 'เช็คลิสต์รีเช็คตัวเองเบื้องต้นก่อนส่งงาน (Stateless • ไม่บันทึกประวัติ)';
+        renderSmartCheckPage();
       } else if (viewName === 'newproject') {
         document.getElementById('newproject-section').classList.remove('hidden');
         titleEl.textContent = 'New Project';
@@ -1790,6 +1879,185 @@
 
     let pendingIssueChange = null;
 
+    // ================= BOQ smartCheck MODULE (CLEAN SLATE REMINDER) =================
+    let scRemindersByJob = {};
+    let scTickedIds = new Set();
+    let scSelectedJob = '';
+
+    function ensureSmartCheckFromSheet(sheetObj) {
+      if (!sheetObj || typeof sheetObj !== 'object') return;
+      const incoming = {};
+      Object.keys(sheetObj).forEach(jobName => {
+        const cleanJob = String(jobName || '').trim();
+        if (!cleanJob || cleanJob === 'งานมุงหลังคา') return;
+        const arr = Array.isArray(sheetObj[jobName]) ? sheetObj[jobName] : [];
+        const cleanedItems = arr
+          .map(it => ({
+            id: String(it.id || `rem-${Math.random().toString(36).slice(2, 8)}`),
+            text: String(it.title || it.text || '').trim()
+          }))
+          .filter(it => it.text);
+        if (cleanedItems.length > 0) {
+          incoming[cleanJob] = cleanedItems;
+        }
+      });
+      if (Object.keys(incoming).length > 0) {
+        scRemindersByJob = incoming;
+        if (!scSelectedJob || !scRemindersByJob[scSelectedJob]) {
+          scSelectedJob = Object.keys(scRemindersByJob)[0];
+        }
+      }
+    }
+
+    function renderSmartCheckPage() {
+      const jobs = Object.keys(scRemindersByJob);
+      if (scSelectedJob && !scRemindersByJob[scSelectedJob]) {
+        scSelectedJob = jobs[0] || '';
+      }
+
+      const datalist = document.getElementById('sc-job-datalist');
+      if (datalist) {
+        datalist.innerHTML = jobs.map(j => `<option value="${escapeHtml(j)}">`).join('');
+      }
+
+      document.getElementById('sc-job-count').textContent = `${jobs.length} งาน`;
+
+      const jobListEl = document.getElementById('sc-job-list');
+      if (jobs.length === 0) {
+        jobListEl.innerHTML = '<div class="text-xs text-slate-400 text-center py-6">ยังไม่มีเช็คลิสต์งาน กด "+ สร้างเช็คลิสต์งาน" ได้เลย</div>';
+      } else {
+        jobListEl.innerHTML = jobs.map(job => {
+          const items = scRemindersByJob[job] || [];
+          const ticked = items.filter(x => scTickedIds.has(x.id)).length;
+          const active = job === scSelectedJob;
+          return `
+            <button type="button" data-sc-select-job="${escapeHtml(job)}" class="w-full text-left px-3.5 py-2.5 rounded-xl border transition flex items-center justify-between gap-2 ${active ? 'bg-blue-600 text-white border-blue-600' : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200/70'}">
+              <span class="text-xs font-semibold truncate">${escapeHtml(job)}</span>
+              <span class="text-[11px] px-2 py-0.5 rounded-full font-bold shrink-0 ${active ? 'bg-white/20 text-white' : 'bg-white text-slate-600 border border-slate-200'}">${ticked}/${items.length}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      const titleEl = document.getElementById('sc-active-job-title');
+      const metaEl = document.getElementById('sc-active-job-meta');
+      const summaryEl = document.getElementById('sc-tick-summary');
+      const listEl = document.getElementById('sc-reminder-list');
+
+      if (!scSelectedJob || !scRemindersByJob[scSelectedJob]) {
+        titleEl.textContent = 'ยังไม่ได้เลือกงาน';
+        metaEl.textContent = 'กดปุ่ม "+ สร้างเช็คลิสต์งาน" เพื่อพิมพ์ชื่องานและข้อเตือนตัวเอง';
+        summaryEl.textContent = 'ติ๊กแล้ว 0 / 0';
+        listEl.innerHTML = '<div class="text-xs text-slate-400 text-center py-8">ยังไม่มีรายการข้อเตือน</div>';
+        return;
+      }
+
+      const items = scRemindersByJob[scSelectedJob];
+      const tickedCount = items.filter(x => scTickedIds.has(x.id)).length;
+      titleEl.textContent = scSelectedJob;
+      metaEl.textContent = 'ติ๊กเช็คชั่วคราวเฉพาะรอบนี้ • ไม่เก็บประวัติการติ๊ก';
+      summaryEl.textContent = `ติ๊กแล้ว ${tickedCount} / ${items.length}`;
+
+      listEl.innerHTML = items.map((item, idx) => {
+        const checked = scTickedIds.has(item.id);
+        return `
+          <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl border transition ${checked ? 'bg-emerald-50/60 border-emerald-200' : 'bg-white border-slate-200'}">
+            <label class="flex items-center gap-3 flex-1 min-w-0 cursor-pointer select-none">
+              <input type="checkbox" data-sc-tick="${escapeHtml(item.id)}" ${checked ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer shrink-0">
+              <span class="text-xs font-bold text-slate-400 shrink-0">#${idx + 1}</span>
+              <span class="text-sm font-medium ${checked ? 'line-through text-emerald-800' : 'text-slate-800'} break-words">${escapeHtml(item.text)}</span>
+            </label>
+            <button type="button" data-sc-remove="${escapeHtml(item.id)}" title="ลบข้อเตือนนี้" class="px-2.5 py-1 rounded-lg text-xs text-rose-600 hover:bg-rose-50 transition shrink-0">ลบ</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('sc-open-create-btn').addEventListener('click', () => {
+      const box = document.getElementById('sc-create-box');
+      box.classList.remove('hidden');
+      document.getElementById('sc-input-job').value = scSelectedJob || '';
+      document.getElementById('sc-input-note').value = '';
+      document.getElementById('sc-input-job').focus();
+    });
+
+    document.getElementById('sc-close-create-btn').addEventListener('click', () => {
+      document.getElementById('sc-create-box').classList.add('hidden');
+    });
+
+    document.getElementById('sc-clear-ticks-btn').addEventListener('click', () => {
+      scTickedIds.clear();
+      renderSmartCheckPage();
+      showNotification('ล้างติ๊กชั่วคราวแล้ว');
+    });
+
+    document.getElementById('sc-job-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-sc-select-job]');
+      if (!btn) return;
+      scSelectedJob = btn.dataset.scSelectJob;
+      renderSmartCheckPage();
+    });
+
+    document.getElementById('sc-reminder-list').addEventListener('change', (e) => {
+      const cb = e.target.closest('[data-sc-tick]');
+      if (!cb) return;
+      const id = cb.dataset.scTick;
+      if (cb.checked) scTickedIds.add(id);
+      else scTickedIds.delete(id);
+      renderSmartCheckPage();
+    });
+
+    document.getElementById('sc-reminder-list').addEventListener('click', async (e) => {
+      const rmBtn = e.target.closest('[data-sc-remove]');
+      if (!rmBtn || !scSelectedJob) return;
+      const id = rmBtn.dataset.scRemove;
+      scRemindersByJob[scSelectedJob] = (scRemindersByJob[scSelectedJob] || []).filter(x => x.id !== id);
+      if (scRemindersByJob[scSelectedJob].length === 0) {
+        delete scRemindersByJob[scSelectedJob];
+      }
+      scTickedIds.delete(id);
+      if (isSheetApiConfigured()) {
+        try {
+          await postToSheetApi({ action: 'deleteSmartCheck', id });
+        } catch (err) {
+          console.warn('deleteSmartCheck sheet sync:', err);
+        }
+      }
+      renderSmartCheckPage();
+    });
+
+    document.getElementById('sc-create-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const job = document.getElementById('sc-input-job').value.trim();
+      const note = document.getElementById('sc-input-note').value.trim();
+      if (!job || !note) return;
+
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'กำลังบันทึก...';
+      }
+
+      let id = `rem-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      try {
+        // แยก smartCheck ออกจาก URL ชีตหลัก
+        if (!scRemindersByJob[job]) scRemindersByJob[job] = [];
+        scRemindersByJob[job].push({ id, text: note });
+        scSelectedJob = job;
+        document.getElementById('sc-input-note').value = '';
+        document.getElementById('sc-create-box').classList.add('hidden');
+        renderSmartCheckPage();
+        showNotification(`เพิ่มข้อเตือนในงาน "${job}" แล้ว`);
+      } catch (err) {
+        alert('บันทึกไม่สำเร็จ: ' + err.message);
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'บันทึกข้อเตือน';
+        }
+      }
+    });
+
     function handleStepSelectChange(selectEl) {
       const sheetName = selectEl.dataset.sheet;
       const row = Number(selectEl.dataset.row);
@@ -1972,25 +2240,27 @@
         const projectGroups = new Map();
 
         rawProjects.forEach(p => {
+          const baseProject = String(p.projectName || '').trim().toUpperCase() || 'ไม่ระบุโครงการ';
           (p.models || []).forEach(m => {
             const rawSheetName = String(m.sheetName || m.modelName || '').trim();
             if (/แบบฟอร์ม|รวบรวมงาน/i.test(rawSheetName)) return;
 
-            const { projectName, modelName } = parseSheetModelAndProject(rawSheetName || p.projectName, p.projectName);
+            // คงโครงสร้างโครงการเดิมจากชีตหลัก เพื่อไม่ให้ชีตข้ามโครงการปะปนกัน
+            const projectName = baseProject;
+            const modelName = String(m.modelName || rawSheetName || 'ไม่ระบุแบบบ้าน').trim();
             if (!projectGroups.has(projectName)) {
               projectGroups.set(projectName, { projectName, models: [] });
             }
             projectGroups.get(projectName).models.push({
               ...m,
-              sheetName: rawSheetName || `${modelName}-${projectName}`,
+              sheetName: rawSheetName || modelName,
               modelName
             });
           });
         });
 
-        sheetProjectsData = Array.from(projectGroups.values()).filter(p =>
-          !/แบบฟอร์ม|รวบรวมงาน/i.test(String(p.projectName || ''))
-        );
+        sheetProjectsData = Array.from(projectGroups.values());
+        // แยกส่วน BOQ smartCheck ออกจาก URL ชีตหลักตามที่กำหนด
         populateSheetSelect();
         document.getElementById('sidebar-sheet-hint').textContent = `ซิงก์แล้ว ${sheetProjectsData.length} โครงการ`;
       } catch (err) {
@@ -1999,6 +2269,7 @@
       } finally {
         isLoadingSheet = false;
         if (currentView === 'checklist') renderChecklist();
+        if (currentView === 'smartcheck') renderSmartCheckPage();
         if (currentView === 'newproject') { populateNewProjectSelectors(); renderNewProject(); }
         if (currentView === 'overview') renderOverview();
         if (currentView === 'analytics') renderAnalyticsKpi();
