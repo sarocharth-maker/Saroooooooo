@@ -920,6 +920,54 @@
       });
     }
 
+    function getTimestampMs(val) {
+      if (!val) return 0;
+      if (typeof val === 'number') return val;
+      if (val instanceof Date) return isNaN(val.getTime()) ? 0 : val.getTime();
+      if (typeof val?.toDate === 'function') {
+        const d = val.toDate();
+        return isNaN(d.getTime()) ? 0 : d.getTime();
+      }
+      if (typeof val?.seconds === 'number') {
+        return val.seconds * 1000 + Math.floor((val.nanoseconds || 0) / 1e6);
+      }
+      if (typeof val === 'string') {
+        const s = val.trim();
+        const thMatch = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[,\sT]+(?:เวลา\s*)?(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+        if (thMatch) {
+          const day = Number(thMatch[1]);
+          const month = Number(thMatch[2]) - 1;
+          let year = Number(thMatch[3]);
+          if (year > 2400) year -= 543;
+          const hour = Number(thMatch[4] || 0);
+          const min = Number(thMatch[5] || 0);
+          const sec = Number(thMatch[6] || 0);
+          const d = new Date(year, month, day, hour, min, sec);
+          return isNaN(d.getTime()) ? 0 : d.getTime();
+        }
+        const parsed = new Date(s).getTime();
+        return isNaN(parsed) ? 0 : parsed;
+      }
+      return 0;
+    }
+
+    function formatTimelineDateTime(val) {
+      const ms = getTimestampMs(val);
+      if (!ms) return '--/-- --:--';
+      const d = new Date(ms);
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const hh = String(d.getHours()).padStart(2, '0');
+      const min = String(d.getMinutes()).padStart(2, '0');
+      return `${dd}/${mm} ${hh}:${min}`;
+    }
+
+    function getLatest10ByTime(items, getTimeFn = (item) => item?.createdAt || item?.updatedAt || item?.timestamp || 0) {
+      return [...(items || [])]
+        .sort((a, b) => getTimestampMs(getTimeFn(b)) - getTimestampMs(getTimeFn(a)))
+        .slice(0, 10);
+    }
+
     function showNotification(message) {
       let el = document.getElementById("boq-notification-toast");
       if (!el) {
@@ -962,14 +1010,24 @@
     let newProjectGroupingMap = {};
     let newProjectDraft = new Set();
     let newProjectGroupingsLoaded = false;
+    let checklistTimelineActivities = [];
+
+    const STEP_LABELS = {
+      copyBoq: '1. เตรียมแบบ',
+      calc: '2. คำนวณ',
+      review: '3. ส่งตรวจ',
+      setup: '4. ตั้งค่าในระบบ',
+      checkSetup: '5. ตรวจตั้งค่า',
+      pu01: 'ขอ PU01'
+    };
 
     const STEP_OPTIONS = {
       copyBoq: ['', 'คำนวณใหม่', 'Copy BOQ / Task งาน', 'ติดปัญหา'],
       calc: ['', 'รอคำนวณ', 'เสร็จแล้ว', 'ติดปัญหา'],
       pu01: ['', 'ไม่ขอ PU01', 'รอขอ PU01', 'ขอ PU01 แล้ว', 'ติดปัญหา'],
-      review: ['', 'รอตรวจสอบ', 'แก้ไข', 'ตรวจแล้ว'],
+      review: ['', 'รอตรวจงาน', 'แก้ไข', 'ตรวจแล้ว'],
       setup: ['', 'รอตั้งค่า', 'ตั้งค่าแล้ว', 'แก้ไข'],
-      checkSetup: ['', 'รอตรวจสอบ', 'ตรวจสอบแล้ว', 'แก้ไข']
+      checkSetup: ['', 'รอตรวจตั้งค่า', 'ตรวจสอบแล้ว', 'แก้ไข']
     };
 
     function isSheetApiConfigured() {
@@ -1313,12 +1371,13 @@
       document.getElementById('kpi-completion-rate-text').textContent = `คิดเป็น ${rate}% ของงานที่กรอง`;
 
       const tbody = document.getElementById('kpi-table-body');
-      if (filtered.length === 0) {
+      const latest10Kpi = getLatest10ByTime(filtered, r => r.completedDate || 0);
+      if (latest10Kpi.length === 0) {
         tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-slate-400">ไม่พบข้อมูล KPI ที่ตรงกับตัวกรอง</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = filtered.map(r => `
+      tbody.innerHTML = latest10Kpi.map(r => `
         <tr class="hover:bg-slate-50/80 transition">
           <td class="py-2.5 px-3 border-r border-slate-100 font-semibold text-blue-700">${escapeHtml(r.project)}</td>
           <td class="py-2.5 px-3 border-r border-slate-100 text-slate-700">${escapeHtml(r.model)}</td>
@@ -1394,11 +1453,12 @@
       const list = document.getElementById('update-data-posts');
       try {
         const snap = await getDocs(query(collection(db, 'update_data_posts'), orderBy('createdAt', 'desc')));
-        updateDataCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const rawPosts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        updateDataCache = getLatest10ByTime(rawPosts, p => p.createdAt || p.updatedAt);
         const renderPost = (p, showActions = false) => `<article class="rounded-xl border border-slate-200 p-3.5 bg-slate-50"><div class="flex flex-wrap items-center justify-between gap-2"><h4 class="text-sm font-bold text-slate-800">${escapeHtml(p.title || '-')}</h4><span class="text-[10px] text-slate-400">${escapeHtml(p.createdAt?.toDate ? p.createdAt.toDate().toLocaleString('th-TH') : 'โพสต์ใหม่')}</span></div><div class="text-xs font-medium text-blue-700 mt-1">${escapeHtml(p.topic || '')}${p.task ? ' · ' + escapeHtml(p.task) : ''}</div><p class="text-sm text-slate-600 mt-2 whitespace-pre-wrap">${escapeHtml(p.detail || '')}</p><div class="flex flex-wrap items-center justify-between gap-2 mt-3"><div class="text-[10px] text-slate-400">โพสต์โดย ${escapeHtml(p.authorName || p.authorEmail || '-')}</div>${showActions ? `<div class="flex gap-2"><button type="button" onclick="editUpdateDataPost('${p.id}')" class="px-2.5 py-1 rounded-lg text-xs bg-blue-50 text-blue-700 hover:bg-blue-100">แก้ไข</button><button type="button" onclick="deleteUpdateDataPost('${p.id}')" class="px-2.5 py-1 rounded-lg text-xs bg-rose-50 text-rose-600 hover:bg-rose-100">ลบ</button></div>` : ''}</div></article>`;
         list.innerHTML = updateDataCache.length ? updateDataCache.map(p => renderPost(p, true)).join('') : '<div class="text-sm text-slate-400 py-3">ยังไม่มีโพสต์ Update Data</div>';
         const mainOverviewList = document.getElementById('overview-update-data-main');
-        if (mainOverviewList) mainOverviewList.innerHTML = updateDataCache.slice(0,4).length ? updateDataCache.slice(0,4).map(p => renderPost(p, false)).join('') : '<div class="text-xs text-slate-400">ยังไม่มีโพสต์อัปเดต</div>';
+        if (mainOverviewList) mainOverviewList.innerHTML = updateDataCache.length ? updateDataCache.map(p => renderPost(p, false)).join('') : '<div class="text-xs text-slate-400">ยังไม่มีโพสต์อัปเดต</div>';
       } catch (err) {
         list.innerHTML = '<div class="text-sm text-rose-500">โหลดโพสต์ไม่สำเร็จ ตรวจสอบสิทธิ์ Firestore หรือการเชื่อมต่อ</div>';
         const mainOverviewList = document.getElementById('overview-update-data-main');
@@ -1527,7 +1587,8 @@
       const followupCountEl = document.getElementById('overview-followup-count');
       const followupListEl = document.getElementById('overview-followup-list');
       if (followupCountEl) followupCountEl.textContent = followUpTasks.length;
-      if (followupListEl) followupListEl.innerHTML = followUpTasks.slice(0,5).map(t => `<div class="rounded-lg bg-white border border-amber-100 p-2"><div class="font-semibold text-slate-700">${escapeHtml(t.title || 'งานไม่มีชื่อ')}</div><div class="text-[10px] text-slate-500 mt-1">${escapeHtml(t.project || '-')} · ${escapeHtml(t.assignedToName || '-')}</div></div>`).join('') || '<div class="text-xs text-slate-400">ไม่มีงานที่ต้อง Follow Up</div>';
+      const latest10FollowUp = getLatest10ByTime(followUpTasks, t => t.createdAt);
+      if (followupListEl) followupListEl.innerHTML = latest10FollowUp.map(t => `<div class="rounded-lg bg-white border border-amber-100 p-2"><div class="font-semibold text-slate-700">${escapeHtml(t.title || 'งานไม่มีชื่อ')}</div><div class="text-[10px] text-slate-500 mt-1">${escapeHtml(t.project || '-')} · ${escapeHtml(t.assignedToName || '-')}</div></div>`).join('') || '<div class="text-xs text-slate-400">ไม่มีงานที่ต้อง Follow Up</div>';
 
       const pctDone = total > 0 ? Math.round((doneTasks.length / total) * 100) : 0;
       const pctProg = total > 0 ? 100 - pctDone : 0;
@@ -1632,17 +1693,146 @@
         : '<div class="text-[11px] text-slate-400 text-center py-6">ไม่มีงานเสร็จ</div>';
 
       const tlEl = document.getElementById('ov-timeline');
-      tlEl.innerHTML = allTasks.length
-        ? allTasks.slice(0, 4).map(t => {
-            const tm = t.createdAt?.toDate ? t.createdAt.toDate().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) : '--:--';
-            return `
-              <div class="flex items-center gap-2.5">
-                <span class="text-[11px] text-slate-400 w-10 shrink-0">${tm}</span>
-                <span class="w-2 h-2 rounded-full ${t.status === 'done' ? 'bg-emerald-500' : 'bg-blue-500'} shrink-0"></span>
-                <span class="truncate text-slate-700"><strong>${escapeHtml((t.assignedByName || '').split('@')[0])}</strong> ${t.status === 'done' ? 'เสร็จงาน' : 'สั่งงาน'} "${escapeHtml(t.title)}"</span>
-              </div>
-            `;
-          }).join('')
+      const dispatchTimelineItems = [];
+      allTasks.forEach(t => {
+        const createdMs = getTimestampMs(t.createdAt);
+        const sender = (t.assignedByName || t.assignedByEmail || 'ทีมงาน').split('@')[0];
+        const receiver = (t.assignedToName || t.assignedToEmail || 'ทีมงาน').split('@')[0];
+        dispatchTimelineItems.push({
+          uniqueId: `task-create-${t.id}`,
+          source: 'dispatch',
+          sortTime: createdMs,
+          timeText: formatTimelineDateTime(createdMs),
+          isDone: false,
+          html: `<span class="truncate text-slate-700"><strong>${escapeHtml(sender)}</strong> สั่งงาน "${escapeHtml(t.title)}" → ${escapeHtml(receiver)}</span>`
+        });
+
+        if (t.status === 'done') {
+          const doneMs = getTimestampMs(t.completedDate) || createdMs;
+          dispatchTimelineItems.push({
+            uniqueId: `task-done-${t.id}`,
+            source: 'dispatch',
+            sortTime: doneMs,
+            timeText: formatTimelineDateTime(doneMs),
+            isDone: true,
+            html: `<span class="truncate text-slate-700"><strong>${escapeHtml(receiver)}</strong> เสร็จงาน "${escapeHtml(t.title)}"</span>`
+          });
+        }
+      });
+
+      const sheetLogItems = checklistTimelineActivities.map(act => {
+        const actor = String(act.actorName || 'ทีมงาน').split('@')[0];
+        return {
+          uniqueId: `cl-log-${act.id}`,
+          source: 'checklist',
+          sortTime: act.sortTime || 0,
+          timeText: act.timeText || '--/-- --:--',
+          isDone: act.isDone,
+          html: `<span class="truncate text-slate-700"><span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 font-medium mr-1">เช็คลิสต์</span><strong>${escapeHtml(actor)}</strong> → ${escapeHtml(act.statusLabel)} "${escapeHtml(act.titleText)}"</span>`
+        };
+      });
+
+      // ดึงข้อมูลผู้เปลี่ยนสถานะล่าสุดจากแถวในชีตมาเสริม (ตรวจสอบตามรายขั้นตอน + วันที่ของขั้นนั้น เพื่อไม่ให้ขั้นที่กดพร้อมกันหายไป)
+      const sheetSnapshotItems = [];
+      const allStepDefs = [
+        { key: 'copyBoq', label: '1. เตรียมแบบ' },
+        { key: 'calc', label: '2. คำนวณ' },
+        { key: 'review', label: '3. ส่งตรวจ' },
+        { key: 'setup', label: '4. ตั้งค่าในระบบ' },
+        { key: 'checkSetup', label: '5. ตรวจตั้งค่า' },
+        { key: 'pu01', label: 'ขอ PU01' }
+      ];
+
+      sheetProjectsData.forEach(p => {
+        p.models.forEach(m => {
+          m.tasks.forEach(task => {
+            if (!task.updatedBy && !task.updatedAt) return;
+            const actor = String(task.updatedBy || 'ทีมงาน').split('@')[0];
+            const cleanTaskName = String(task.taskName || '').split('(')[0].split('（')[0].trim();
+            const rowUpdatedMs = getTimestampMs(task.updatedAt);
+            const rowDateKey = rowUpdatedMs > 0 ? (() => {
+              const d = new Date(rowUpdatedMs);
+              return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            })() : '';
+
+            const s = task.steps || {};
+            // หาขั้นตอนที่มีสถานะและตรงกับวันที่อัปเดตล่าสุดของแถว (ถ้าไม่มีวันที่ย่อยให้ใช้ขั้นล่าสุด)
+            const matchedSteps = [];
+            allStepDefs.forEach(def => {
+              const stObj = s[def.key];
+              if (!stObj || !stObj.status) return;
+              const stepMs = getTimestampMs(stObj.date);
+              const stepDateKey = stepMs > 0 ? (() => {
+                const d = new Date(stepMs);
+                return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+              })() : '';
+              if (rowDateKey && stepDateKey && rowDateKey === stepDateKey) {
+                matchedSteps.push({ ...def, status: stObj.status, stepMs });
+              }
+            });
+
+            const stepsToEmit = matchedSteps.length > 0 ? matchedSteps : (() => {
+              const info = analyzeSheetTaskProgress(task);
+              return [{
+                key: 'latest',
+                label: '',
+                status: info.currentStatusText,
+                stepMs: rowUpdatedMs
+              }];
+            })();
+
+            stepsToEmit.forEach((stItem, idx) => {
+              const sortTime = (rowUpdatedMs > 0 ? rowUpdatedMs : (stItem.stepMs > 0 ? stItem.stepMs : 1)) + idx;
+              const tm = rowUpdatedMs > 0
+                ? formatTimelineDateTime(rowUpdatedMs)
+                : (stItem.stepMs > 0 ? formatTimelineDateTime(stItem.stepMs) : (String(task.updatedAt || '').trim() || '--/-- --:--'));
+
+              // เช็คว่ามี log ใน Firestore ของชีต + ขั้นตอน + สถานะนี้แล้วหรือยัง (ไม่ใช้เวลาอย่างเดียวมาตัดทิ้ง)
+              const alreadyLogged = checklistTimelineActivities.some(act =>
+                act.sheetName === m.sheetName &&
+                act.row === Number(task.row) &&
+                (act.stepKey === stItem.key || (!stItem.label && act.statusLabel && String(stItem.status).includes(act.statusLabel))) &&
+                act.statusLabel && String(stItem.status).includes(act.statusLabel) &&
+                Math.abs((act.sortTime || 0) - sortTime) < 300000
+              );
+              if (alreadyLogged) return;
+
+              const statusDisplay = stItem.label ? `${stItem.label}: ${stItem.status}` : stItem.status;
+              const isDone = String(stItem.status).includes('เสร็จแล้ว') || String(stItem.status).includes('ตรวจแล้ว') || String(stItem.status).includes('ตรวจสอบแล้ว') || String(stItem.status).includes('ตั้งค่าแล้ว') || String(stItem.status).includes('ขอ PU01 แล้ว');
+
+              sheetSnapshotItems.push({
+                uniqueId: `sheet-snap-${m.sheetName}-${task.row}-${stItem.key}`,
+                source: 'checklist',
+                sortTime,
+                timeText: tm,
+                isDone,
+                html: `<span class="truncate text-slate-700"><span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 font-medium mr-1">เช็คลิสต์</span><strong>${escapeHtml(actor)}</strong> → ${escapeHtml(statusDisplay)} "${escapeHtml(cleanTaskName)} (${escapeHtml(m.modelName)})"</span>`
+              });
+            });
+          });
+        });
+      });
+
+      const mergedTimeline = [...dispatchTimelineItems, ...sheetLogItems, ...sheetSnapshotItems]
+        .sort((a, b) => b.sortTime - a.sortTime);
+
+      const dedupedTimeline = [];
+      const seenIds = new Set();
+      for (const item of mergedTimeline) {
+        if (!seenIds.has(item.uniqueId)) {
+          seenIds.add(item.uniqueId);
+          dedupedTimeline.push(item);
+        }
+      }
+
+      tlEl.innerHTML = dedupedTimeline.length
+        ? dedupedTimeline.slice(0, 10).map(item => `
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] text-slate-400 w-[72px] shrink-0 tabular-nums">${escapeHtml(item.timeText)}</span>
+              <span class="w-2 h-2 rounded-full ${item.isDone ? 'bg-emerald-500' : 'bg-blue-500'} shrink-0"></span>
+              ${item.html}
+            </div>
+          `).join('')
         : '<div class="text-slate-400 text-center py-4">ไม่มีข้อมูล</div>';
 
       const wlEl = document.getElementById('ov-workload');
@@ -1673,7 +1863,7 @@
         : '<div class="text-slate-400 text-center py-4">ไม่มีข้อมูล</div>';
 
       const todayEl = document.getElementById('ov-today-tasks');
-      const mine = allTasks.filter(t => t.assignedToEmail === currentUser?.email).slice(0, 5);
+      const mine = getLatest10ByTime(allTasks.filter(t => t.assignedToEmail === currentUser?.email), t => t.createdAt);
       todayEl.innerHTML = mine.length
         ? mine.map(t => {
             const done = t.status === 'done';
@@ -1756,7 +1946,36 @@
       return prof?.displayName || usersMap[currentUser.email] || currentUser.email;
     }
 
+    function listenToChecklistActivityLogs() {
+      const qLogs = query(collection(db, "checklist_activity_logs"), orderBy("createdAt", "desc"));
+      onSnapshot(qLogs, (snap) => {
+        checklistTimelineActivities = snap.docs.map(d => {
+          const data = d.data();
+          const sortTime = getTimestampMs(data.createdAt) || Number(data.timestampMs) || 0;
+          const timeText = sortTime ? formatTimelineDateTime(sortTime) : (data.timeLabel || '--/-- --:--');
+          return {
+            id: d.id,
+            sheetName: data.sheetName || '',
+            row: Number(data.row) || 0,
+            stepKey: data.stepKey || '',
+            logKey: `${data.sheetName || ''}|${data.row || 0}|${data.stepKey || ''}|${data.status || ''}|${Math.floor(sortTime / 1000)}`,
+            source: 'checklist',
+            actorName: data.actorName || data.actorEmail || 'ทีมงาน',
+            statusLabel: data.status || 'อัปเดต',
+            titleText: `${data.stepLabel || data.stepKey || 'เช็คลิสต์'} (${data.sheetName || '-'})`,
+            timeText,
+            sortTime,
+            isDone: String(data.status || '').includes('เสร็จ') || String(data.status || '').includes('ตรวจแล้ว') || String(data.status || '').includes('ตรวจสอบแล้ว') || String(data.status || '').includes('ตั้งค่าแล้ว') || String(data.status || '').includes('ขอ PU01 แล้ว')
+          };
+        });
+        if (currentView === 'overview') renderOverview();
+      }, (err) => {
+        console.warn('Checklist activity logs snapshot:', err);
+      });
+    }
+
     function listenToChecklistMeta() {
+      listenToChecklistActivityLogs();
       onSnapshot(collection(db, "checklist_model_reviewers"), (snap) => {
         modelReviewersMap = {};
         snap.forEach(d => {
@@ -1793,6 +2012,19 @@
           email,
           name,
           updatedAt: new Date().toISOString()
+        });
+        await addDoc(collection(db, "checklist_activity_logs"), {
+          sheetName: selectedSheetName,
+          row: 0,
+          stepKey: 'reviewer',
+          stepLabel: 'กำหนดผู้ตรวจสอบ',
+          status: name ? `ผู้ตรวจ: ${name}` : 'ล้างผู้ตรวจสอบ',
+          reason: '',
+          actorName: getCurrentOperatorName(),
+          actorEmail: currentUser?.email || '',
+          timeLabel: formatTimelineDateTime(Date.now()),
+          timestampMs: Date.now(),
+          createdAt: serverTimestamp()
         });
       } catch (err) {
         alert('บันทึกผู้ตรวจสอบไม่สำเร็จ: ' + err.message);
@@ -1868,6 +2100,25 @@
 
         document.getElementById('add-sheet-task-form').reset();
         document.getElementById('add-sheet-task-box').classList.add('hidden');
+        try {
+          const operator = getCurrentOperatorName();
+          await addDoc(collection(db, "checklist_activity_logs"), {
+            sheetName,
+            row: 0,
+            stepKey: 'addTask',
+            stepLabel: 'เพิ่มรายการงาน',
+            status: `เพิ่มงาน "${taskName}"`,
+            reason: category || '',
+            actorName: operator,
+            actorEmail: currentUser?.email || '',
+            timeLabel: formatTimelineDateTime(Date.now()),
+            timestampMs: Date.now(),
+            createdAt: serverTimestamp()
+          });
+        } catch (logErr) {
+          console.warn('Write checklist_activity_logs (addTask):', logErr);
+        }
+
         await fetchSheetChecklistData();
       } catch (err) {
         alert('เกิดข้อผิดพลาด: ' + err.message);
@@ -2137,6 +2388,24 @@
           }, { merge: true });
         }
 
+        try {
+          await addDoc(collection(db, "checklist_activity_logs"), {
+            sheetName,
+            row,
+            stepKey,
+            stepLabel: STEP_LABELS[stepKey] || stepKey,
+            status: newStatus || 'ล้างสถานะ',
+            reason: reasonText || '',
+            actorName: operator,
+            actorEmail: currentUser?.email || '',
+            timeLabel: formatTimelineDateTime(Date.now()),
+            timestampMs: Date.now(),
+            createdAt: serverTimestamp()
+          });
+        } catch (logErr) {
+          console.warn('Write checklist_activity_logs (updateStep):', logErr);
+        }
+
         await fetchSheetChecklistData();
       } catch (err) {
         alert('อัปสถานะไม่สำเร็จ: ' + err.message);
@@ -2166,6 +2435,19 @@
           refModel: refModelVal.trim(),
           updatedBy: getCurrentOperatorName(),
           updatedAt: new Date().toLocaleString('th-TH')
+        });
+        await addDoc(collection(db, "checklist_activity_logs"), {
+          sheetName,
+          row,
+          stepKey: 'refModel',
+          stepLabel: 'แบบบ้านอ้างอิง',
+          status: refModelVal.trim() ? `อ้างอิง: ${refModelVal.trim()}` : 'ล้างแบบบ้านอ้างอิง',
+          reason: '',
+          actorName: getCurrentOperatorName(),
+          actorEmail: currentUser?.email || '',
+          timeLabel: formatTimelineDateTime(Date.now()),
+          timestampMs: Date.now(),
+          createdAt: serverTimestamp()
         });
       } catch (err) {
         alert('บันทึกแบบบ้านอ้างอิงไม่สำเร็จ: ' + err.message);
@@ -3132,12 +3414,14 @@
         return true;
       });
 
-      if (filtered.length === 0) {
+      const latest10Filtered = getLatest10ByTime(filtered, t => t.createdAt || t.completedDate);
+
+      if (latest10Filtered.length === 0) {
         listEl.innerHTML = '<div class="bg-white p-6 rounded-2xl border border-slate-200/70 text-center text-sm text-slate-400">ไม่มีรายการงานในหมวดหรือวันที่ที่เลือก</div>';
         return;
       }
 
-      filtered.forEach(task => {
+      latest10Filtered.forEach(task => {
         const isDone = task.status === 'done';
         const isOwner = task.assignedByEmail === currentUser.email;
         const card = document.createElement('div');
