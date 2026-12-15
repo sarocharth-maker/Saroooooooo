@@ -428,17 +428,6 @@
                   <label class="block text-xs font-medium text-slate-600 mb-1">รายละเอียดเพิ่มเติม</label>
                   <input type="text" id="task-detail" placeholder="ระบุรายละเอียดหรือกำหนดส่ง..." class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
                 </div>
-                <div class="sm:col-span-2">
-                  <label class="block text-xs font-medium text-slate-600 mb-1">แนบรูปภาพประกอบ / ตำแหน่งไฟล์</label>
-                  <div class="flex flex-wrap items-center gap-3">
-                    <input type="file" id="task-image-input" accept="image/*" class="text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-medium file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
-                    <button type="button" id="clear-image-btn" class="hidden text-xs px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 transition">ลบรูปที่เลือก</button>
-                  </div>
-                  <p class="text-[11px] text-slate-400 mt-1">เลือกไฟล์รูป หรือกด <strong>Ctrl + V</strong> เพื่อวางรูปที่ก๊อปปี้ไว้ได้ทันที</p>
-                  <div id="image-preview-box" class="hidden mt-2.5">
-                    <img id="image-preview" src="" alt="ตัวอย่างรูปภาพ" class="max-h-40 rounded-xl border border-slate-200 object-contain bg-slate-50">
-                  </div>
-                </div>
                 <div class="sm:col-span-2 flex justify-end">
                   <button type="submit" id="submit-task-btn" class="bg-blue-600 hover:bg-blue-700 text-white text-sm px-6 py-2 rounded-xl font-medium transition">ส่งงาน</button>
                 </div>
@@ -3260,55 +3249,6 @@
       });
     }
 
-    const imageInputEl = document.getElementById('task-image-input');
-    const clearImageBtn = document.getElementById('clear-image-btn');
-    const previewBoxEl = document.getElementById('image-preview-box');
-    const previewImgEl = document.getElementById('image-preview');
-
-    async function setAttachedImage(file, customName = '') {
-      if (!file) {
-        resetImageAttachment();
-        return;
-      }
-      attachedImageName = customName || file.name || `image-${Date.now()}.jpg`;
-      attachedImageBase64 = await compressImageToBase64(file);
-      previewImgEl.src = attachedImageBase64;
-      previewBoxEl.classList.remove('hidden');
-      clearImageBtn.classList.remove('hidden');
-    }
-
-    imageInputEl.addEventListener('change', async (e) => {
-      const file = e.target.files?.[0];
-      await setAttachedImage(file);
-    });
-
-    function resetImageAttachment() {
-      attachedImageBase64 = '';
-      attachedImageName = '';
-      imageInputEl.value = '';
-      previewImgEl.src = '';
-      previewBoxEl.classList.add('hidden');
-      clearImageBtn.classList.add('hidden');
-    }
-
-    clearImageBtn.addEventListener('click', resetImageAttachment);
-
-    window.addEventListener('paste', async (e) => {
-      if (document.getElementById('app-section').classList.contains('hidden')) return;
-      if (currentView !== 'dispatch') return;
-      const items = e.clipboardData?.items || [];
-      for (const item of items) {
-        if (item.type.startsWith('image/')) {
-          const file = item.getAsFile();
-          if (file) {
-            e.preventDefault();
-            await setAttachedImage(file, `pasted-image-${Date.now()}.jpg`);
-            break;
-          }
-        }
-      }
-    });
-
     document.getElementById('task-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const submitBtn = document.getElementById('submit-task-btn');
@@ -3329,8 +3269,6 @@
           houseModel,
           filePath,
           detail,
-          imageUrl: attachedImageBase64 ? await uploadTaskImage(attachedImageBase64, attachedImageName) : "",
-          imageName: attachedImageName,
           assignedByEmail: currentUser.email,
           assignedByName: getCurrentOperatorName(),
           assignedToEmail: toEmail,
@@ -3344,7 +3282,6 @@
         showNotification("มอบหมายงานเรียบร้อยแล้ว");
 
         document.getElementById('task-form').reset();
-        resetImageAttachment();
       } catch (err) {
         alert('ส่งงานไม่สำเร็จ: ' + err.message);
       } finally {
@@ -3352,15 +3289,6 @@
         submitBtn.textContent = 'ส่งงาน';
       }
     });
-
-    async function uploadTaskImage(dataUrl, fileName) {
-      const blob = await (await fetch(dataUrl)).blob();
-      const safeName = (fileName || "attachment.jpg").replace(/[^a-zA-Z0-9._-]/g, "_");
-      const path = `task-images/${currentUser.uid}/${Date.now()}_${safeName}`;
-      const storageRef = ref(storage, path);
-      await uploadBytes(storageRef, blob, { contentType: blob.type || "image/jpeg" });
-      return await getDownloadURL(storageRef);
-    }
 
     function listenToTasks() {
       const q = query(collection(db, "tasks"), orderBy("createdAt", "desc"));
@@ -3534,13 +3462,7 @@
           </div>
         ` : '';
 
-        const taskImageSrc = task.imageUrl || task.imageBase64 || "";
-        const imageHtml = taskImageSrc ? `
-          <div class="mt-2.5">
-            <img src="${taskImageSrc}" alt="${escapeHtml(task.imageName || 'รูปภาพแนบ')}" onclick="openImageLightbox('${escapeHtml(task.id)}')" class="max-h-36 rounded-xl border border-slate-200 cursor-pointer hover:opacity-90 transition object-contain bg-slate-50">
-            ${task.imageName ? `<p class="text-[11px] text-slate-400 mt-1">ไฟล์รูป: ${escapeHtml(task.imageName)} (คลิกเพื่อขยาย)</p>` : ''}
-          </div>
-        ` : '';
+        const imageHtml = '';
 
         const completionInfoHtml = isDone ? `
           <div class="mt-2.5 p-2.5 bg-emerald-50/80 border border-emerald-200 rounded-xl text-xs text-emerald-900">
@@ -3566,6 +3488,9 @@
           }
         } else if (currentTab === 'sent' && isOwner) {
           actionButtonsHtml = `
+            <button onclick="editSentTask('${escapeHtml(task.id)}')" class="px-3.5 py-2 rounded-xl text-xs font-medium border border-blue-200 text-blue-600 hover:bg-blue-50 transition shrink-0">
+              แก้ไขงาน
+            </button>
             <button onclick="deleteSentTask('${escapeHtml(task.id)}')" class="px-3.5 py-2 rounded-xl text-xs font-medium border border-rose-200 text-rose-600 hover:bg-rose-50 transition shrink-0">
               ลบคำสั่งงาน
             </button>
@@ -3583,7 +3508,6 @@
             ${projectInfoHtml}
             <p class="text-sm text-slate-600 mt-1.5">${escapeHtml(task.detail || '-')}</p>
             ${filePathHtml}
-            ${imageHtml}
             ${completionInfoHtml}
             <div class="text-xs text-slate-400 mt-2 flex flex-wrap gap-x-4 gap-y-1">
               <span>${currentTab === 'received' ? `สั่งโดย: ${escapeHtml(task.assignedByName)}` : `ส่งให้: ${escapeHtml(task.assignedToName)}`}</span>
@@ -3607,6 +3531,41 @@
     window.closeImageLightbox = () => {
       document.getElementById('image-lightbox').classList.add('hidden');
       document.getElementById('lightbox-img').src = '';
+    };
+
+    window.editSentTask = async (taskId) => {
+      const task = allTasks.find(t => t.id === taskId);
+      if (!task || task.assignedByEmail !== currentUser.email) {
+        alert('แก้ไขได้เฉพาะงานที่คุณเป็นผู้สั่งเท่านั้น');
+        return;
+      }
+      const title = prompt('แก้ไขหัวข้องาน:', task.title || '');
+      if (title === null) return;
+      const project = prompt('แก้ไขโครงการ:', task.project || '');
+      if (project === null) return;
+      const houseModel = prompt('แก้ไขแบบบ้าน:', task.houseModel || '');
+      if (houseModel === null) return;
+      const filePath = prompt('แก้ไขที่อยู่ไฟล์ / โฟลเดอร์:', task.filePath || '');
+      if (filePath === null) return;
+      const detail = prompt('แก้ไขรายละเอียดเพิ่มเติม:', task.detail || '');
+      if (detail === null) return;
+      const titleClean = title.trim();
+      if (!titleClean) return alert('หัวข้องานห้ามเว้นว่าง');
+      try {
+        await updateDoc(doc(db, 'tasks', taskId), {
+          title: titleClean,
+          project: project.trim(),
+          houseModel: houseModel.trim(),
+          filePath: filePath.trim(),
+          detail: detail.trim(),
+          updatedAt: serverTimestamp()
+        });
+        await writeAudit('edit_task', taskId, { title: titleClean, project: project.trim(), houseModel: houseModel.trim() });
+        showNotification('แก้ไขงานที่สั่งเรียบร้อยแล้ว');
+      } catch (err) {
+        console.error('editSentTask error', err);
+        alert('แก้ไขงานไม่สำเร็จ: ' + err.message);
+      }
     };
 
     window.deleteSentTask = async (taskId) => {
