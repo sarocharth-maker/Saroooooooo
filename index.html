@@ -1978,6 +1978,52 @@
       return prof?.displayName || usersMap[currentUser.email] || currentUser.email;
     }
 
+    function formatActivityDateTime(val) {
+      const ms = getTimestampMs(val);
+      if (!ms) return '';
+      const d = new Date(ms);
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const yyyy = d.getFullYear();
+      const hh = String(d.getHours()).padStart(2, '0');
+      const min = String(d.getMinutes()).padStart(2, '0');
+      return `${dd}/${mm}/${yyyy} ${hh}:${min} น.`;
+    }
+
+    function getLatestTaskActivity(sheetName, row) {
+      const targetSheet = String(sheetName || '').trim();
+      const targetRow = Number(row) || 0;
+      if (!targetSheet || !targetRow) return null;
+
+      const excludedSteps = new Set(['reviewer', 'refModel', 'addTask']);
+      const matched = checklistTimelineActivities.filter(act =>
+        String(act.sheetName || '').trim() === targetSheet &&
+        Number(act.row) === targetRow &&
+        !excludedSteps.has(act.stepKey)
+      );
+      if (matched.length === 0) return null;
+
+      matched.sort((a, b) => (b.sortTime || 0) - (a.sortTime || 0));
+      return matched[0];
+    }
+
+    function getLatestStepActivity(sheetName, row, stepKey) {
+      const targetSheet = String(sheetName || '').trim();
+      const targetRow = Number(row) || 0;
+      const targetStep = String(stepKey || '').trim();
+      if (!targetSheet || !targetRow || !targetStep) return null;
+
+      const matched = checklistTimelineActivities.filter(act =>
+        String(act.sheetName || '').trim() === targetSheet &&
+        Number(act.row) === targetRow &&
+        String(act.stepKey || '').trim() === targetStep
+      );
+      if (matched.length === 0) return null;
+
+      matched.sort((a, b) => (b.sortTime || 0) - (a.sortTime || 0));
+      return matched[0];
+    }
+
     function listenToChecklistActivityLogs() {
       const qLogs = query(collection(db, "checklist_activity_logs"), orderBy("createdAt", "desc"));
       onSnapshot(qLogs, (snap) => {
@@ -1985,6 +2031,7 @@
           const data = d.data();
           const sortTime = getTimestampMs(data.createdAt) || Number(data.timestampMs) || 0;
           const timeText = sortTime ? formatTimelineDateTime(sortTime) : (data.timeLabel || '--/-- --:--');
+          const fullTimeText = sortTime ? formatActivityDateTime(sortTime) : (data.timeLabel || '');
           return {
             id: d.id,
             sheetName: data.sheetName || '',
@@ -1996,11 +2043,13 @@
             statusLabel: data.status || 'อัปเดต',
             titleText: `${data.stepLabel || data.stepKey || 'เช็คลิสต์'} (${data.sheetName || '-'})`,
             timeText,
+            fullTimeText,
             sortTime,
             isDone: String(data.status || '').includes('เสร็จ') || String(data.status || '').includes('ตรวจแล้ว') || String(data.status || '').includes('ตรวจสอบแล้ว') || String(data.status || '').includes('ตั้งค่าแล้ว') || String(data.status || '').includes('ขอ PU01 แล้ว')
           };
         });
         if (currentView === 'overview') renderOverview();
+        if (currentView === 'checklist' && checklistLevel === 'tasks') renderChecklistPreserveScroll();
       }, (err) => {
         console.warn('Checklist activity logs snapshot:', err);
       });
@@ -2417,17 +2466,27 @@
       }
 
       const operator = getCurrentOperatorName();
-      const nowStr = new Date().toLocaleString('th-TH');
+      const nowMs = Date.now();
+      const nowStr = new Date(nowMs).toLocaleString('th-TH');
       const noteKey = `${sheetName}__${row}__${stepKey}`;
 
-      // อัปเดตสถานะบนหน้าจอทันที (Optimistic UI) และคงตำแหน่งเลื่อนหน้าจอเดิมไว้
-      applyOptimisticStepUpdate(sheetName, row, stepKey, newStatus, operator);
-      if (currentView === 'checklist') {
-        renderChecklistPreserveScroll();
-      }
-      showNotification(`อัปเดต "${STEP_LABELS[stepKey] || stepKey}" เป็น "${newStatus || 'ว่าง'}" แล้ว`);
-
       try {
+        // 1. บันทึกประวัติลง Firestore ให้สำเร็จก่อน
+        await addDoc(collection(db, "checklist_activity_logs"), {
+          sheetName,
+          row: Number(row),
+          stepKey,
+          stepLabel: STEP_LABELS[stepKey] || stepKey,
+          status: newStatus || 'ล้างสถานะ',
+          reason: reasonText || '',
+          actorName: operator,
+          actorEmail: currentUser?.email || '',
+          timeLabel: formatActivityDateTime(nowMs),
+          timestampMs: nowMs,
+          createdAt: serverTimestamp()
+        });
+
+        // 2. อัปเดต Google Sheet
         await postToSheetApi({
           action: 'updateStep',
           sheetName,
@@ -2437,46 +2496,40 @@
           updatedBy: operator
         });
 
+        // 3. บันทึกหมายเหตุของขั้นตอน (ถ้ามี)
         if (reasonText) {
-          setDoc(doc(db, "checklist_step_notes", encodeURIComponent(noteKey)), {
+          await setDoc(doc(db, "checklist_step_notes", encodeURIComponent(noteKey)), {
             sheetName,
-            row,
+            row: Number(row),
             stepKey,
             status: newStatus,
             reason: reasonText,
             author: operator,
             updatedAt: nowStr
-          }).catch(e => console.warn('note write:', e));
+          });
         } else {
-          setDoc(doc(db, "checklist_step_notes", encodeURIComponent(noteKey)), {
+          await setDoc(doc(db, "checklist_step_notes", encodeURIComponent(noteKey)), {
             sheetName,
-            row,
+            row: Number(row),
             stepKey,
             status: newStatus,
             reason: checklistNotesMap[encodeURIComponent(noteKey)]?.reason || '',
             author: operator,
             updatedAt: nowStr
-          }, { merge: true }).catch(e => console.warn('note merge:', e));
+          }, { merge: true });
         }
 
-        addDoc(collection(db, "checklist_activity_logs"), {
-          sheetName,
-          row,
-          stepKey,
-          stepLabel: STEP_LABELS[stepKey] || stepKey,
-          status: newStatus || 'ล้างสถานะ',
-          reason: reasonText || '',
-          actorName: operator,
-          actorEmail: currentUser?.email || '',
-          timeLabel: formatTimelineDateTime(Date.now()),
-          timestampMs: Date.now(),
-          createdAt: serverTimestamp()
-        }).catch(logErr => console.warn('Write checklist_activity_logs (updateStep):', logErr));
+        // 4. อัปเดตหน้าจอและแจ้งเตือนเมื่อบันทึกสำเร็จครบถ้วน
+        applyOptimisticStepUpdate(sheetName, row, stepKey, newStatus, operator);
+        if (currentView === 'checklist') {
+          renderChecklistPreserveScroll();
+        }
+        showNotification(`อัปเดต "${STEP_LABELS[stepKey] || stepKey}" เป็น "${newStatus || 'ว่าง'}" แล้ว`);
 
-        // หน่วงซิงก์ข้อมูลชีตเบื้องหลังหลังคิวส่งเสร็จ เพื่อไม่ให้ GET ชนกับ POST จนเกิด Failed to fetch
+        // หน่วงซิงก์ข้อมูลชีตเบื้องหลังหลังคิวส่งเสร็จ
         scheduleDebouncedSilentSync(1500);
       } catch (err) {
-        alert('อัปสถานะลง Google Sheet ไม่สำเร็จ: ' + err.message + ' กำลังดึงข้อมูลล่าสุดกลับมา');
+        alert('บันทึกการเปลี่ยนสถานะไม่สำเร็จ: ' + err.message + ' กำลังดึงข้อมูลล่าสุดกลับมา');
         await fetchSheetChecklistData({ silent: false, preserveScroll: true });
       } finally {
         if (selectEl) selectEl.disabled = false;
@@ -2937,7 +2990,8 @@
       const colorClass = getStatusColorClass(currentVal);
       const noteDoc = checklistNotesMap[encodeURIComponent(`${sheetName}__${row}__${stepKey}`)];
       const hasNote = Boolean(noteDoc && noteDoc.reason);
-      const stepOperator = noteDoc?.author || '';
+      const latestStepAct = getLatestStepActivity(sheetName, row, stepKey);
+      const stepOperator = latestStepAct?.actorName || noteDoc?.author || '';
 
       const refInputHtml = stepKey === 'copyBoq' ? `
         <div class="mt-2 pt-2 border-t border-slate-200/80">
@@ -3178,6 +3232,11 @@
             const s = task.steps || {};
             const refModelVal = referenceModelsMap[encodeURIComponent(`${task.sheetName}__${task.row}`)] || '';
             const groupLabel = getTaskGroupLabel(task);
+            const latestTaskAct = getLatestTaskActivity(task.sheetName, task.row);
+            const displayUpdatedBy = latestTaskAct?.actorName || task.updatedBy || 'ยังไม่มีบันทึกการเปลี่ยน';
+            const displayUpdatedAt = latestTaskAct
+              ? (latestTaskAct.fullTimeText || latestTaskAct.timeText || '-')
+              : (task.updatedAt ? (formatActivityDateTime(task.updatedAt) || task.updatedAt) : '-');
 
             return `
               <div class="bg-white p-4 rounded-2xl border border-slate-200/70 border-l-4 ${info.isCompleted ? 'border-l-emerald-500' : 'border-l-amber-400'}">
@@ -3205,8 +3264,8 @@
                   </div>
                   <div>
                     <span class="text-slate-400 block mb-0.5">ผู้เปลี่ยนสถานะล่าสุด & วันเวลา</span>
-                    <strong class="text-blue-700 block">${escapeHtml(task.updatedBy || 'ยังไม่มีบันทึกการเปลี่ยน')}</strong>
-                    <span class="text-[11px] text-slate-400 block mt-0.5">${escapeHtml(task.updatedAt || '-')}</span>
+                    <strong class="text-blue-700 block">${escapeHtml(displayUpdatedBy)}</strong>
+                    <span class="text-[11px] text-slate-400 block mt-0.5">${escapeHtml(displayUpdatedAt)}</span>
                   </div>
                 </div>
 
