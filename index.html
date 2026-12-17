@@ -1865,20 +1865,26 @@
       const statsByUser = {};
       allTasks.forEach(t => {
         const k = t.assignedToName || t.assignedToEmail || 'ไม่ระบุ';
-        if (!statsByUser[k]) statsByUser[k] = { total: 0, done: 0 };
-        statsByUser[k].total++;
-        if (t.status === 'done') statsByUser[k].done++;
+        if (!statsByUser[k]) statsByUser[k] = { active: 0, done: 0 };
+        if (t.status === 'done') {
+          statsByUser[k].done++;
+        } else {
+          statsByUser[k].active++;
+        }
       });
-      const wlEntries = Object.entries(statsByUser).slice(0, 4);
+      const totalActiveTasks = Object.values(statsByUser).reduce((sum, st) => sum + st.active, 0);
+      const wlEntries = Object.entries(statsByUser)
+        .sort((a, b) => b[1].active - a[1].active)
+        .slice(0, 4);
       wlEl.innerHTML = wlEntries.length
         ? wlEntries.map(([name, st]) => {
-            const pct = allTasks.length > 0 ? Math.round((st.total / allTasks.length) * 100) : 0;
+            const pct = totalActiveTasks > 0 ? Math.round((st.active / totalActiveTasks) * 100) : 0;
             const profMatch = Object.values(userProfilesMap).find(p => (p.displayName || '').toLowerCase() === name.toLowerCase() || (p.email || '').toLowerCase() === name.toLowerCase());
             return `
               <div>
                 <div class="flex justify-between text-[11px] mb-1">
                   <span class="font-medium text-slate-700 truncate">${escapeHtml(name.split('@')[0])} ${profMatch?.workStatus ? `<span class="text-[10px] text-emerald-600">(${escapeHtml(profMatch.workStatus)})</span>` : ''}</span>
-                  <span class="text-slate-500">${st.total} งาน (${pct}%)</span>
+                  <span class="text-slate-500">${st.active} งานค้าง (${pct}%) <span class="text-emerald-600">• เสร็จ ${st.done}</span></span>
                 </div>
                 <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
                   <div class="h-full bg-blue-600 rounded-full" style="width:${pct}%"></div>
