@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ระบบบริหารงานทีม BOQ (v13)</title>
+  <title>BOQ Smart Management System (v14 - Modern Light UI)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -72,6 +72,676 @@
     .print-only {
       display: none;
     }
+  
+    /* ===== BOQ Modern Light Construction Dashboard Design System ===== */
+    :root {
+      --boq-bg: #F5F8FF;
+      --boq-surface: #FFFFFF;
+      --boq-primary: #2563EB;
+      --boq-secondary: #38BDF8;
+      --boq-purple: #8B5CF6;
+      --boq-success: #16A34A;
+      --boq-warning: #F59E0B;
+      --boq-danger: #EF4444;
+      --boq-text: #172554;
+      --boq-text-muted: #64748B;
+      --boq-border: #E2E8F0;
+    }
+
+    body {
+      font-family: 'Prompt', sans-serif;
+      background-color: var(--boq-bg);
+      color: var(--boq-text);
+      overflow-x: hidden;
+    }
+
+    /* Shell & Layout */
+    #app-section > div {
+      background: var(--boq-bg);
+      border: 1px solid var(--boq-border);
+      box-shadow: 0 12px 32px -12px rgba(23, 37, 84, 0.08);
+    }
+
+    /* Sidebar & Collapsible Support */
+    aside.boq-sidebar {
+      background: var(--boq-surface);
+      border-color: var(--boq-border);
+      transition: width 0.25s ease, padding 0.25s ease;
+    }
+
+    .nav-link {
+      position: relative;
+      border-radius: 12px;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    .nav-link.bg-blue-600 {
+      background: #EFF6FF !important;
+      color: #1D4ED8 !important;
+      box-shadow: inset 3px 0 0 #2563EB;
+    }
+
+    .nav-link.bg-blue-600 svg {
+      color: #2563EB !important;
+    }
+
+    .nav-link:not(.bg-blue-600):hover {
+      background: #F8FAFC !important;
+      color: #172554 !important;
+    }
+
+    /* Cards & Hover Transitions */
+    .boq-card {
+      background: var(--boq-surface);
+      border: 1px solid var(--boq-border);
+      border-radius: 16px;
+      box-shadow: 0 4px 16px -6px rgba(23, 37, 84, 0.05);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .boq-card:hover {
+      box-shadow: 0 10px 24px -10px rgba(37, 99, 235, 0.12);
+      border-color: #CBD5E1;
+    }
+
+    /* Primary Gradient Buttons */
+    .boq-btn-primary {
+      background: linear-gradient(135deg, #2563EB 0%, #4F46E5 55%, #8B5CF6 100%);
+      color: #FFFFFF;
+      border-radius: 12px;
+      box-shadow: 0 6px 16px -6px rgba(37, 99, 235, 0.45);
+      transition: all 0.2s ease;
+    }
+
+    .boq-btn-primary:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 20px -8px rgba(37, 99, 235, 0.55);
+    }
+
+    /* Modern Light Update Data & Follow Up */
+    .udfu-section {
+      position: relative;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 18px;
+      padding: 20px;
+      color: #172554;
+      box-shadow: 0 6px 20px -10px rgba(23, 37, 84, 0.08);
+      overflow: hidden;
+    }
+
+    .udfu-blueprint-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.35;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.12) 1px, transparent 1px);
+      background-size: 26px 26px;
+      mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.04));
+      -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.04));
+    }
+
+    .udfu-accent-line {
+      height: 3px;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #2563EB 0%, #38BDF8 42%, #8B5CF6 78%, #E9D5FF 100%);
+    }
+
+    .udfu-header-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #EFF6FF 0%, #F5F3FF 100%);
+      border: 1px solid #DBEAFE;
+      color: #2563EB;
+      flex-shrink: 0;
+    }
+
+    .udfu-btn-all {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #2563EB;
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      transition: all 0.2s ease;
+    }
+
+    .udfu-btn-all:hover {
+      background: #2563EB;
+      color: #FFFFFF;
+      border-color: #2563EB;
+      transform: translateY(-1px);
+    }
+
+    .udfu-card-blue {
+      position: relative;
+      background: #FFFFFF;
+      border: 1px solid #BFDBFE;
+      border-top: 3px solid #2563EB;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 4px 14px -6px rgba(37, 99, 235, 0.12);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .udfu-card-blue:hover {
+      border-color: #60A5FA;
+      box-shadow: 0 10px 24px -10px rgba(37, 99, 235, 0.18);
+    }
+
+    .udfu-card-purple {
+      position: relative;
+      background: #FFFFFF;
+      border: 1px solid #DDD6FE;
+      border-top: 3px solid #8B5CF6;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 4px 14px -6px rgba(139, 92, 246, 0.14);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      overflow: hidden;
+    }
+
+    .udfu-card-purple:hover {
+      border-color: #A78BFA;
+      box-shadow: 0 10px 24px -10px rgba(139, 92, 246, 0.22);
+    }
+
+    .udfu-item-row {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 12px 13px;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .udfu-item-row:hover {
+      background: #EFF6FF;
+      border-color: #93C5FD;
+      transform: translateX(3px);
+    }
+
+    .udfu-item-row h4 {
+      color: #172554 !important;
+    }
+
+    .udfu-item-row .text-cyan-300 {
+      color: #2563EB !important;
+    }
+
+    .udfu-item-row .text-slate-300 {
+      color: #475569 !important;
+    }
+
+    .udfu-item-row .text-sky-200\/75,
+    .udfu-item-row .text-slate-400 {
+      color: #64748B !important;
+    }
+
+    .udfu-item-row .text-sky-300 {
+      color: #2563EB !important;
+    }
+
+    .udfu-item-row .bg-sky-500\/15 {
+      background: #EFF6FF !important;
+      border-color: #BFDBFE !important;
+      color: #2563EB !important;
+    }
+
+    .udfu-followup-item {
+      background: #F5F3FF;
+      border: 1px solid #DDD6FE;
+      border-radius: 12px;
+      padding: 10px 12px;
+      transition: all 0.2s ease;
+    }
+
+    .udfu-followup-item:hover {
+      background: #EDE9FE;
+      border-color: #A78BFA;
+      transform: translateY(-1px);
+    }
+
+    .udfu-followup-item .text-white {
+      color: #172554 !important;
+    }
+
+    .udfu-followup-item .text-purple-200\/80 {
+      color: #64748B !important;
+    }
+
+    .udfu-followup-item .bg-fuchsia-500\/25 {
+      background: #FFFFFF !important;
+      color: #7C3AED !important;
+      border-color: #C4B5FD !important;
+    }
+
+    .udfu-empty-state {
+      color: #64748B;
+      background: #F8FAFC;
+      border: 1px dashed #CBD5E1;
+      border-radius: 12px;
+      padding: 16px 12px;
+      text-align: center;
+      font-size: 12px;
+    }
+
+    /* Update Data & Follow Up light text overrides */
+    .udfu-section h3 {
+      color: #172554 !important;
+    }
+    .udfu-section p.text-sky-200\/75 {
+      color: #64748B !important;
+    }
+    .udfu-card-blue .text-sky-100 {
+      color: #1E3A8A !important;
+    }
+    .udfu-card-blue .bg-sky-500\/15 {
+      background: #EFF6FF !important;
+      color: #1D4ED8 !important;
+      border-color: #BFDBFE !important;
+    }
+    .udfu-card-purple .text-purple-100 {
+      color: #4C1D95 !important;
+    }
+    .udfu-card-purple .text-purple-200\/70 {
+      color: #6D28D9 !important;
+    }
+    .udfu-card-purple .bg-purple-500\/25 {
+      background: #F5F3FF !important;
+      border-color: #DDD6FE !important;
+      color: #7C3AED !important;
+    }
+    .udfu-card-purple > button {
+      background: #F5F3FF !important;
+      color: #6D28D9 !important;
+      border-color: #DDD6FE !important;
+    }
+    .udfu-card-purple > button:hover {
+      background: #7C3AED !important;
+      color: #FFFFFF !important;
+    }
+
+    /* Input focus styling */
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #2563EB;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    /* Smooth Responsive adjustments */
+    @media (max-width: 640px) {
+      .udfu-section {
+        padding: 14px;
+        border-radius: 16px;
+      }
+      .udfu-card-blue,
+      .udfu-card-purple {
+        padding: 13px;
+      }
+    }
+
+  
+    /* =====================================================================
+       BOQ SMART MANAGEMENT SYSTEM - COMPLETE GLOBAL LIGHT DESIGN SYSTEM (v5)
+       ===================================================================== */
+    :root {
+      --boq-bg: #F5F8FF;
+      --boq-surface: #FFFFFF;
+      --boq-surface-soft: #F8FAFC;
+      --boq-primary: #2563EB;
+      --boq-primary-hover: #1D4ED8;
+      --boq-secondary: #38BDF8;
+      --boq-accent: #8B5CF6;
+      --boq-success: #16A34A;
+      --boq-warning: #F59E0B;
+      --boq-danger: #EF4444;
+      --boq-text: #172554;
+      --boq-text-muted: #64748B;
+      --boq-border: #E2E8F0;
+      --boq-border-strong: #CBD5E1;
+      --boq-radius-card: 16px;
+      --boq-radius-ctrl: 12px;
+      --boq-shadow-card: 0 4px 18px -6px rgba(23, 37, 84, 0.06);
+      --boq-shadow-hover: 0 12px 28px -10px rgba(37, 99, 235, 0.14);
+      --boq-shadow-modal: 0 24px 60px -15px rgba(15, 23, 42, 0.25);
+    }
+
+    html, body {
+      font-family: 'Prompt', sans-serif !important;
+      background-color: var(--boq-bg) !important;
+      color: var(--boq-text) !important;
+      overflow-x: hidden;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+
+    /* ----- 1. LOGIN PAGE (Blueprint + Light Glass Card) ----- */
+    #login-section {
+      position: relative;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.16), transparent 40%),
+        radial-gradient(circle at 88% 82%, rgba(139, 92, 246, 0.14), transparent 42%),
+        linear-gradient(135deg, #F5F8FF 0%, #EEF4FF 100%) !important;
+      overflow: hidden;
+    }
+    #login-section::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.45;
+      background-image:
+        linear-gradient(rgba(37, 99, 235, 0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(37, 99, 235, 0.07) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    #login-section > div {
+      position: relative;
+      z-index: 1;
+      background: rgba(255, 255, 255, 0.96) !important;
+      border: 1px solid var(--boq-border) !important;
+      border-top: 4px solid var(--boq-primary) !important;
+      border-radius: 20px !important;
+      box-shadow: 0 20px 50px -20px rgba(23, 37, 84, 0.18) !important;
+      padding: 2.25rem !important;
+    }
+    #login-section h1 {
+      color: var(--boq-text) !important;
+      letter-spacing: -0.02em;
+    }
+    #login-section .w-8.h-8.bg-blue-600 {
+      background: linear-gradient(135deg, #2563EB 0%, #8B5CF6 100%) !important;
+      box-shadow: 0 6px 14px -4px rgba(37, 99, 235, 0.45);
+      border-radius: 12px !important;
+      width: 38px !important;
+      height: 38px !important;
+      font-size: 16px !important;
+    }
+
+    /* ----- 2. APP SHELL, SIDEBAR & HEADER ----- */
+    #app-section {
+      background: var(--boq-bg) !important;
+    }
+    #app-section > div {
+      background: var(--boq-bg) !important;
+      border: 1px solid var(--boq-border) !important;
+      border-radius: 22px !important;
+      box-shadow: 0 14px 40px -16px rgba(23, 37, 84, 0.10) !important;
+    }
+    aside.boq-sidebar {
+      background: var(--boq-surface) !important;
+      border-color: var(--boq-border) !important;
+    }
+    aside.boq-sidebar .bg-blue-600 {
+      background: linear-gradient(135deg, #2563EB 0%, #4F46E5 55%, #8B5CF6 100%);
+    }
+    #sidebar-menu button,
+    #sidebar-sync-btn {
+      border-radius: 12px !important;
+      transition: all 0.2s ease !important;
+    }
+    #sidebar-menu .nav-link.bg-blue-600 {
+      background: linear-gradient(90deg, #EFF6FF 0%, #F5F3FF 100%) !important;
+      color: #1D4ED8 !important;
+      font-weight: 600 !important;
+      box-shadow: inset 3.5px 0 0 #2563EB !important;
+    }
+    #sidebar-menu .nav-link.bg-blue-600 svg {
+      color: #2563EB !important;
+    }
+    #sidebar-menu .nav-link:not(.bg-blue-600):hover,
+    #sidebar-sync-btn:hover {
+      background: #F1F5F9 !important;
+      color: var(--boq-text) !important;
+    }
+    header {
+      background: rgba(255, 255, 255, 0.94) !important;
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--boq-border) !important;
+    }
+    #top-title {
+      color: var(--boq-text) !important;
+      font-weight: 700 !important;
+      letter-spacing: -0.015em;
+    }
+    #top-subtitle {
+      color: var(--boq-text-muted) !important;
+    }
+
+    /* ----- 3. GLOBAL CARDS & PANELS (All Sections) ----- */
+    #overview-section > .grid > div,
+    #overview-section .bg-white,
+    #updatedata-section .bg-white,
+    #dispatch-section > .bg-white,
+    #dispatch-section #task-list > div,
+    #checklist-section > .bg-white,
+    #checklist-section #checklist-content > div > div,
+    #checklist-section #checklist-content > div > button,
+    #smartcheck-section .bg-white,
+    #newproject-section .bg-white,
+    #analytics-section .bg-white {
+      background-color: var(--boq-surface);
+      border-color: var(--boq-border) !important;
+      border-radius: var(--boq-radius-card);
+      box-shadow: var(--boq-shadow-card);
+      transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+    #checklist-section #checklist-content > div > button:hover {
+      border-color: #60A5FA !important;
+      box-shadow: var(--boq-shadow-hover) !important;
+      transform: translateY(-2px);
+    }
+    /* Remove harsh dark borders in Analytics KPI boxes */
+    #analytics-section .border-2.border-slate-800\/80 {
+      border: 1px solid #CBD5E1 !important;
+      border-top: 3px solid var(--boq-primary) !important;
+      box-shadow: var(--boq-shadow-card) !important;
+    }
+    #analytics-section .bg-\[\#f3fbf7\].border-2 {
+      border-top-color: var(--boq-success) !important;
+    }
+    #analytics-section thead tr {
+      border-bottom: 1.5px solid #CBD5E1 !important;
+      background: #F1F5F9 !important;
+      color: var(--boq-text) !important;
+    }
+
+    /* ----- 4. GLOBAL FORM CONTROLS (Inputs, Selects, Textareas) ----- */
+    input:not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea {
+      font-family: 'Prompt', sans-serif;
+      color: var(--boq-text) !important;
+      background-color: #FFFFFF !important;
+      border: 1px solid var(--boq-border) !important;
+      border-radius: var(--boq-radius-ctrl) !important;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+    input:not([type="checkbox"]):not([type="radio"]):hover,
+    select:hover,
+    textarea:hover {
+      border-color: #CBD5E1 !important;
+    }
+    input:not([type="checkbox"]):not([type="radio"]):focus,
+    select:focus,
+    textarea:focus {
+      outline: none !important;
+      border-color: var(--boq-primary) !important;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14) !important;
+    }
+
+    /* ----- 5. GLOBAL BUTTONS & TABS ----- */
+    button {
+      font-family: 'Prompt', sans-serif;
+      transition: all 0.18s ease;
+    }
+    #submit-task-btn,
+    #update-data-post-btn,
+    #np-submit,
+    #save-sheet-task-btn,
+    #save-edit-ud-btn,
+    #sc-open-create-btn,
+    #open-add-sheet-task-btn,
+    #tab-received.bg-blue-600,
+    #tab-sent.bg-blue-600 {
+      background: linear-gradient(135deg, #2563EB 0%, #4F46E5 55%, #8B5CF6 100%) !important;
+      color: #FFFFFF !important;
+      border: none !important;
+      border-radius: 12px !important;
+      box-shadow: 0 6px 16px -6px rgba(37, 99, 235, 0.40) !important;
+    }
+    #submit-task-btn:hover,
+    #update-data-post-btn:hover,
+    #np-submit:hover:not(:disabled),
+    #save-sheet-task-btn:hover,
+    #save-edit-ud-btn:hover,
+    #sc-open-create-btn:hover,
+    #open-add-sheet-task-btn:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+    #open-task-summary-btn {
+      background: linear-gradient(135deg, #4F46E5 0%, #8B5CF6 100%) !important;
+      box-shadow: 0 6px 16px -6px rgba(139, 92, 246, 0.40) !important;
+      border-radius: 12px !important;
+    }
+    #export-kpi-excel-btn {
+      background: linear-gradient(135deg, #16A34A 0%, #059669 100%) !important;
+      box-shadow: 0 6px 16px -6px rgba(22, 163, 74, 0.35) !important;
+      border-radius: 12px !important;
+    }
+
+    /* ----- 6. GLOBAL MODALS & DIALOGS (Unified Light Glass Backdrop) ----- */
+    #task-summary-modal,
+    #issue-reason-modal,
+    #view-note-modal,
+    #edit-updatedata-modal,
+    #complete-modal,
+    #edit-task-modal,
+    #image-lightbox {
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      background: rgba(15, 23, 42, 0.48) !important;
+    }
+    #task-summary-dialog,
+    #issue-reason-modal > div,
+    #view-note-modal > div,
+    #edit-updatedata-modal > div,
+    #complete-modal > div,
+    #edit-task-modal > div,
+    #image-lightbox > div {
+      background: #FFFFFF !important;
+      border: 1px solid var(--boq-border) !important;
+      border-radius: 20px !important;
+      box-shadow: var(--boq-shadow-modal) !important;
+      animation: boqModalIn 0.2s ease-out;
+    }
+    @keyframes boqModalIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* ----- 7. TOAST NOTIFICATION ----- */
+    #boq-notification-toast {
+      background: #172554 !important;
+      color: #FFFFFF !important;
+      border-left: 4px solid #38BDF8 !important;
+      border-radius: 14px !important;
+      box-shadow: 0 16px 36px -12px rgba(23, 37, 84, 0.35) !important;
+      padding: 12px 18px !important;
+    }
+
+    /* ----- 8. DATA TABLES ----- */
+    table {
+      border-collapse: separate !important;
+      border-spacing: 0;
+    }
+    table thead th {
+      background: #F1F5F9;
+      color: #172554;
+      font-weight: 600;
+      font-size: 12px;
+      letter-spacing: 0.01em;
+    }
+    table tbody tr {
+      transition: background-color 0.15s ease;
+    }
+    table tbody tr:hover {
+      background-color: #F8FAFC !important;
+    }
+
+    /* ----- 9. MOBILE & TABLET RESPONSIVENESS ----- */
+    @media (max-width: 1024px) {
+      #app-section > div {
+        border-radius: 16px !important;
+      }
+      header {
+        padding: 12px 16px !important;
+      }
+    }
+    @media (max-width: 640px) {
+      #login-section > div {
+        padding: 1.5rem !important;
+        border-radius: 16px !important;
+      }
+      #top-search-input {
+        width: 100% !important;
+      }
+      main {
+        padding: 12px !important;
+      }
+      button {
+        min-height: 36px;
+      }
+    }
+
+
+    /* ===== Update Data Detail Modal (Modern Light UI) ===== */
+    #view-updatedata-modal {
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      background: rgba(15, 23, 42, 0.45);
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+    #view-updatedata-modal.is-open {
+      opacity: 1;
+    }
+    #view-updatedata-dialog {
+      background: #FFFFFF;
+      border: 1px solid var(--boq-border, #E2E8F0);
+      border-radius: 20px;
+      box-shadow: 0 24px 60px -15px rgba(15, 23, 42, 0.26);
+      transform: translateY(14px) scale(0.97);
+      opacity: 0;
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease;
+    }
+    #view-updatedata-modal.is-open #view-updatedata-dialog {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+    #ud-detail-scroll-body {
+      scrollbar-width: thin;
+      scrollbar-color: #CBD5E1 #F8FAFC;
+    }
   </style>
 </head>
 <body class="text-slate-800 min-h-screen">
@@ -94,7 +764,7 @@
           <input type="password" id="login-password" required class="w-full px-3.5 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
         </div>
         <p id="login-error" class="text-rose-500 text-sm hidden">อีเมลหรือรหัสผ่านไม่ถูกต้อง</p>
-        <button type="submit" id="login-submit-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 rounded-xl transition">เข้าสู่ระบบ</button>
+        <button type="submit" id="login-submit-btn" class="boq-btn-primary w-full font-medium py-2.5">เข้าสู่ระบบ</button>
       </form>
     </div>
   </div>
@@ -104,7 +774,7 @@
     <div class="max-w-[1440px] mx-auto bg-[#f7f9fc] rounded-[24px] shadow-[0_12px_40px_rgba(15,23,42,0.08)] border border-white overflow-hidden flex flex-col lg:flex-row min-h-[88vh]">
 
       <!-- Sidebar ซ้าย -->
-      <aside class="w-full lg:w-64 bg-white border-b lg:border-b-0 lg:border-r border-slate-200/70 flex flex-col justify-between shrink-0">
+      <aside class="boq-sidebar w-full lg:w-64 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col justify-between shrink-0">
         <div>
           <!-- Brand Header -->
           <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
@@ -223,7 +893,7 @@
               <span>KPI</span>
             </button>
 
-            <button type="button" onclick="openAssignModal()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium bg-blue-600 hover:bg-blue-700 text-white rounded-xl transition">
+            <button type="button" onclick="openAssignModal()" class="boq-btn-primary inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-medium">
               <span>+ Add Task</span>
             </button>
           </div>
@@ -296,26 +966,89 @@
 
             <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
               <div class="xl:col-span-8 space-y-4">
-                <section class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-2xs">
-                  <div class="flex items-center justify-between gap-2 mb-3">
-                    <h3 class="text-sm font-bold text-slate-800">Update Data & Follow Up</h3>
-                    <button type="button" onclick="switchView('updatedata')" class="text-xs text-blue-600 hover:underline">ดูทั้งหมด / Post</button>
-                  </div>
-                  <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
-                    <div class="lg:col-span-8">
-                      <div class="text-xs font-semibold text-slate-500 mb-2">อัปเดตล่าสุด</div>
-                      <div id="overview-update-data-main" class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        <div class="text-xs text-slate-400">กำลังโหลดข้อมูลอัปเดต...</div>
+                <section class="udfu-section">
+                  <!-- พื้นหลังลายเส้น Blueprint -->
+                  <div class="udfu-blueprint-bg" aria-hidden="true"></div>
+                  <!-- ลายเส้นสถาปัตยกรรมมุมขวาบน -->
+                  <svg class="pointer-events-none absolute -top-2 right-4 w-44 h-28 text-sky-400/15 hidden sm:block" viewBox="0 0 200 120" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+                    <path d="M20 95 L20 45 L75 18 L130 45 L130 95 Z"/>
+                    <path d="M130 58 L175 40 L175 95 L130 95"/>
+                    <path d="M45 95 L45 65 L68 65 L68 95"/>
+                    <path d="M88 58 L112 58 L112 78 L88 78 Z"/>
+                    <path d="M10 95 L188 95" stroke-dasharray="4 3"/>
+                    <path d="M75 18 L75 45" stroke-dasharray="3 3"/>
+                    <path d="M145 66 L163 66 L163 82 L145 82 Z"/>
+                  </svg>
+
+                  <!-- ส่วนหัว Update Data & Follow Up -->
+                  <div class="relative z-10 flex flex-wrap items-center justify-between gap-3 mb-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <div class="udfu-header-icon">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                      </div>
+                      <div class="min-w-0">
+                        <h3 class="text-base font-bold text-white tracking-tight leading-snug">Update Data &amp; Follow Up</h3>
+                        <p class="text-xs text-sky-200/75 truncate">ข้อมูลล่าสุดและงานที่ต้องติดตาม</p>
                       </div>
                     </div>
-                    <div class="lg:col-span-4 rounded-xl bg-amber-50 p-3">
-                      <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-bold text-amber-900">Follow Up</span>
-                        <span id="overview-followup-count" class="text-xs font-bold text-amber-700">0</span>
+                    <button type="button" onclick="switchView('updatedata')" class="udfu-btn-all shrink-0">
+                      <span>ดูข่าวสารทั้งหมด</span>
+                      <svg class="w-3.5 h-3.5 text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                      </svg>
+                    </button>
+                  </div>
+
+                  <!-- เส้น Gradient ตกแต่ง -->
+                  <div class="relative z-10 udfu-accent-line mb-4"></div>
+
+                  <!-- เนื้อหา 2 การ์ดหลัก: Update Data (Blue Gradient) & Follow Up (Purple Gradient) -->
+                  <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+                    <!-- การ์ด Update Data -->
+                    <div class="lg:col-span-8 udfu-card-blue flex flex-col justify-between">
+                      <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                          <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.85)]"></span>
+                            <span class="text-xs font-semibold text-sky-100 tracking-wide">Update Data · อัปเดตล่าสุด</span>
+                          </div>
+                          <span class="text-[11px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-200 border border-sky-400/25">ล่าสุด 3 รายการ</span>
+                        </div>
+                        <div id="overview-update-data-main" class="divide-y divide-sky-400/15 space-y-2.5">
+                          <div class="udfu-empty-state">กำลังโหลดข้อมูลอัปเดต...</div>
+                        </div>
                       </div>
-                      <div id="overview-followup-list" class="space-y-2 text-xs text-slate-600">
-                        <div class="text-slate-400">กำลังโหลดงานติดตาม...</div>
+                    </div>
+
+                    <!-- การ์ด Follow Up -->
+                    <div class="lg:col-span-4 udfu-card-purple flex flex-col justify-between">
+                      <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                          <div class="flex items-center gap-2 min-w-0">
+                            <div class="w-7 h-7 rounded-lg bg-purple-500/25 border border-purple-300/35 flex items-center justify-center text-purple-200 shrink-0">
+                              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                              </svg>
+                            </div>
+                            <div class="min-w-0">
+                              <span class="text-xs font-bold text-purple-100 block leading-tight">Follow Up</span>
+                              <span class="text-[10px] text-purple-200/70">ค้างเกิน 7 วัน</span>
+                            </div>
+                          </div>
+                          <span id="overview-followup-count" class="inline-flex items-center justify-center min-w-[30px] h-7 px-2 rounded-full text-sm font-bold text-white bg-gradient-to-r from-purple-500 to-fuchsia-500 shadow-[0_0_12px_rgba(192,132,252,0.55)]">0</span>
+                        </div>
+                        <div id="overview-followup-list" class="space-y-2 text-xs text-purple-100">
+                          <div class="udfu-empty-state">กำลังโหลดงานติดตาม...</div>
+                        </div>
                       </div>
+                      <button type="button" onclick="switchView('dispatch')" class="mt-3.5 w-full py-2 px-3 rounded-xl text-xs font-medium text-purple-100 bg-purple-500/20 hover:bg-purple-500/35 border border-purple-300/30 transition flex items-center justify-center gap-1.5">
+                        <span>ดูรายละเอียดทั้งหมด</span>
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                        </svg>
+                      </button>
                     </div>
                   </div>
                 </section>
@@ -506,13 +1239,7 @@
               </div>
 
               <div class="bg-white px-3.5 py-2 rounded-xl border border-slate-200/80 shadow-2xs flex flex-wrap items-center gap-2">
-                <span class="text-xs font-medium text-slate-600">สถานะ:</span>
-                <select id="filter-status-select" class="px-2.5 py-1 text-xs border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                  <option value="all">ทุกสถานะ (ทั้งหมด)</option>
-                  <option value="pending">ยังไม่เสร็จ</option>
-                  <option value="done">เสร็จแล้ว</option>
-                </select>
-                <span class="text-xs font-medium text-slate-600 ml-1">วันที่ส่งงาน:</span>
+                <span class="text-xs font-medium text-slate-600">วันที่ส่งงาน:</span>
                 <select id="filter-date-select" class="px-2.5 py-1 text-xs border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
                   <option value="all">ทุกวันที่ (ทั้งหมด)</option>
                 </select>
@@ -987,6 +1714,71 @@
     </div>
   </div>
 
+  <!-- หน้าต่าง Modal แสดงรายละเอียดข่าวสาร Update Data (Modern Light UI) -->
+  <div id="view-updatedata-modal" class="hidden fixed inset-0 flex items-center justify-center p-3 sm:p-5 z-50" role="dialog" aria-modal="true" aria-labelledby="ud-detail-title" onclick="if (event.target === this) closeUpdateDataDetailModal()">
+    <div id="view-updatedata-dialog" class="w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden" onclick="event.stopPropagation()">
+      <!-- Header -->
+      <div class="px-5 sm:px-6 py-4 border-b border-slate-100 bg-slate-50/70 flex items-start justify-between gap-4 shrink-0">
+        <div class="min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-2 mb-1.5">
+            <span id="ud-detail-topic-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">อัปเดตข้อมูล</span>
+            <span id="ud-detail-task-badge" class="hidden inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-indigo-50 text-indigo-700 border border-indigo-200"></span>
+          </div>
+          <h3 id="ud-detail-title" class="text-lg sm:text-xl font-bold text-slate-900 leading-snug break-words">-</h3>
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs text-slate-500">
+            <span class="inline-flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+              </svg>
+              <span id="ud-detail-date">-</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+              </svg>
+              <span>ผู้โพสต์: <strong id="ud-detail-author" class="text-slate-700 font-medium">-</strong></span>
+            </span>
+          </div>
+        </div>
+        <button type="button" onclick="closeUpdateDataDetailModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition shrink-0" aria-label="ปิดหน้าต่าง" title="ปิดหน้าต่าง (Esc)">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Body (Scrollable) -->
+      <div id="ud-detail-scroll-body" class="p-5 sm:p-6 overflow-y-auto flex-1 space-y-4">
+        <div>
+          <div class="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">รายละเอียดการอัปเดต</div>
+          <div id="ud-detail-body" class="text-sm sm:text-[15px] text-slate-700 leading-relaxed whitespace-pre-wrap break-words bg-slate-50/70 border border-slate-200/80 rounded-2xl p-4 sm:p-5">-</div>
+        </div>
+
+        <div id="ud-detail-extra-box" class="hidden rounded-2xl border border-slate-200/80 bg-white p-4 space-y-2 text-xs">
+          <div class="font-semibold text-slate-700 mb-1">ข้อมูลเพิ่มเติม</div>
+          <div id="ud-detail-extra-task-row" class="hidden flex flex-wrap gap-2">
+            <span class="text-slate-500 min-w-[110px]">งาน / โครงการ:</span>
+            <span id="ud-detail-extra-task" class="font-medium text-slate-800"></span>
+          </div>
+          <div id="ud-detail-extra-updated-row" class="hidden flex flex-wrap gap-2">
+            <span class="text-slate-500 min-w-[110px]">แก้ไขล่าสุดเมื่อ:</span>
+            <span id="ud-detail-extra-updated" class="font-medium text-slate-700"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="px-5 sm:px-6 py-3.5 border-t border-slate-100 bg-slate-50/60 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <button type="button" onclick="closeUpdateDataDetailModal(); switchView('updatedata');" class="text-xs font-medium text-blue-600 hover:text-blue-700 hover:underline transition">
+          ดูข่าวสารทั้งหมด →
+        </button>
+        <button type="button" onclick="closeUpdateDataDetailModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-200/80 hover:bg-slate-300/80 text-slate-700 transition">
+          ปิดหน้าต่าง
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- หน้าต่าง Modal สำหรับแก้ไขโพสต์ Update Data -->
   <div id="edit-updatedata-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 z-50" onclick="closeEditUpdateDataModal()">
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200/80 w-full max-w-lg overflow-hidden" onclick="event.stopPropagation()">
@@ -1170,7 +1962,6 @@
     let allTasks = [];
     let currentView = 'overview';
     let currentTab = 'received';
-    let selectedStatusFilter = 'all';
     let selectedDateFilter = 'all';
     let searchKeyword = '';
     let attachedImageBase64 = '';
@@ -1682,7 +2473,43 @@
         const renderPost = (p, showActions = false) => `<article class="rounded-xl border border-slate-200 p-3.5 bg-slate-50"><div class="flex flex-wrap items-center justify-between gap-2"><h4 class="text-sm font-bold text-slate-800">${escapeHtml(p.title || '-')}</h4><span class="text-[10px] text-slate-400">${escapeHtml(p.createdAt?.toDate ? p.createdAt.toDate().toLocaleString('th-TH') : 'โพสต์ใหม่')}</span></div><div class="text-xs font-medium text-blue-700 mt-1">${escapeHtml(p.topic || '')}${p.task ? ' · ' + escapeHtml(p.task) : ''}</div><p class="text-sm text-slate-600 mt-2 whitespace-pre-wrap">${escapeHtml(p.detail || '')}</p><div class="flex flex-wrap items-center justify-between gap-2 mt-3"><div class="text-[10px] text-slate-400">โพสต์โดย ${escapeHtml(p.authorName || p.authorEmail || '-')}</div>${showActions ? `<div class="flex gap-2"><button type="button" onclick="editUpdateDataPost('${p.id}')" class="px-2.5 py-1 rounded-lg text-xs bg-blue-50 text-blue-700 hover:bg-blue-100">แก้ไข</button><button type="button" onclick="deleteUpdateDataPost('${p.id}')" class="px-2.5 py-1 rounded-lg text-xs bg-rose-50 text-rose-600 hover:bg-rose-100">ลบ</button></div>` : ''}</div></article>`;
         list.innerHTML = updateDataCache.length ? updateDataCache.map(p => renderPost(p, true)).join('') : '<div class="text-sm text-slate-400 py-3">ยังไม่มีโพสต์ Update Data</div>';
         const mainOverviewList = document.getElementById('overview-update-data-main');
-        if (mainOverviewList) mainOverviewList.innerHTML = updateDataCache.length ? updateDataCache.map(p => renderPost(p, false)).join('') : '<div class="text-xs text-slate-400">ยังไม่มีโพสต์อัปเดต</div>';
+        const renderOverviewUpdateItem = (p) => {
+          const dateText = escapeHtml(p.createdAt?.toDate ? p.createdAt.toDate().toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' }) : 'โพสต์ใหม่');
+          const authorText = escapeHtml(p.authorName || p.authorEmail || '-');
+          const topicText = escapeHtml(p.topic || 'อัปเดตข้อมูล');
+          const taskText = p.task ? ` · ${escapeHtml(p.task)}` : '';
+          return `
+            <article onclick="openUpdateDataDetailModal('${escapeHtml(p.id)}')" class="udfu-item-row" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openUpdateDataDetailModal('${escapeHtml(p.id)}');}">
+              <div class="flex items-start gap-3">
+                <div class="w-8 h-8 rounded-lg bg-sky-500/15 border border-sky-400/30 text-sky-300 flex items-center justify-center shrink-0 mt-0.5">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                  </svg>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h4 class="text-sm font-semibold text-white truncate">${escapeHtml(p.title || '-')}</h4>
+                    <span class="text-[10px] text-sky-200/75 whitespace-nowrap">${dateText}</span>
+                  </div>
+                  <div class="text-[11px] font-medium text-cyan-300 mt-0.5 truncate">${topicText}${taskText}</div>
+                  <p class="text-xs text-slate-300 mt-1 line-clamp-2 whitespace-pre-wrap">${escapeHtml(p.detail || '')}</p>
+                  <div class="flex flex-wrap items-center justify-between gap-2 mt-2 pt-1.5 border-t border-sky-400/10">
+                    <span class="text-[10px] text-slate-400">โดย ${authorText}</span>
+                    <span class="inline-flex items-center gap-1 text-[11px] font-medium text-sky-300 hover:text-cyan-200">
+                      <span>ดูรายละเอียด</span>
+                      <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </article>
+          `;
+        };
+        if (mainOverviewList) {
+          mainOverviewList.innerHTML = updateDataCache.length
+            ? updateDataCache.slice(0, 3).map(renderOverviewUpdateItem).join('')
+            : '<div class="udfu-empty-state">ยังไม่มีโพสต์อัปเดต</div>';
+        }
       } catch (err) {
         list.innerHTML = '<div class="text-sm text-rose-500">โหลดโพสต์ไม่สำเร็จ ตรวจสอบสิทธิ์ Firestore หรือการเชื่อมต่อ</div>';
         const mainOverviewList = document.getElementById('overview-update-data-main');
@@ -1690,7 +2517,84 @@
         console.error('loadUpdateDataPosts error', err);
       }
     };
-    window.editUpdateDataPost = function(postId) {
+    window.openUpdateDataDetailModal = function(postId) {
+      const post = updateDataCache.find(p => p.id === postId);
+      if (!post) {
+        showNotification('ไม่พบรายละเอียดข่าวสารรายการนี้ กรุณารีเฟรชข้อมูล');
+        return;
+      }
+
+      const modal = document.getElementById('view-updatedata-modal');
+      if (!modal) return;
+
+      const dateText = post.createdAt?.toDate
+        ? post.createdAt.toDate().toLocaleString('th-TH', { dateStyle: 'long', timeStyle: 'short' })
+        : 'โพสต์ใหม่';
+      const updatedText = post.updatedAt?.toDate
+        ? post.updatedAt.toDate().toLocaleString('th-TH', { dateStyle: 'long', timeStyle: 'short' })
+        : '';
+
+      document.getElementById('ud-detail-title').textContent = post.title || '-';
+      document.getElementById('ud-detail-topic-badge').textContent = post.topic || 'อัปเดตข้อมูล';
+      document.getElementById('ud-detail-date').textContent = dateText;
+      document.getElementById('ud-detail-author').textContent = post.authorName || post.authorEmail || '-';
+      document.getElementById('ud-detail-body').textContent = post.detail || '-';
+
+      const taskBadge = document.getElementById('ud-detail-task-badge');
+      const extraBox = document.getElementById('ud-detail-extra-box');
+      const extraTaskRow = document.getElementById('ud-detail-extra-task-row');
+      const extraUpdatedRow = document.getElementById('ud-detail-extra-updated-row');
+
+      let hasExtra = false;
+      if (post.task && String(post.task).trim()) {
+        taskBadge.textContent = String(post.task).trim();
+        taskBadge.classList.remove('hidden');
+        document.getElementById('ud-detail-extra-task').textContent = String(post.task).trim();
+        extraTaskRow.classList.remove('hidden');
+        hasExtra = true;
+      } else {
+        taskBadge.classList.add('hidden');
+        extraTaskRow.classList.add('hidden');
+      }
+
+      if (updatedText) {
+        document.getElementById('ud-detail-extra-updated').textContent = updatedText;
+        extraUpdatedRow.classList.remove('hidden');
+        hasExtra = true;
+      } else {
+        extraUpdatedRow.classList.add('hidden');
+      }
+
+      extraBox.classList.toggle('hidden', !hasExtra);
+
+      const scrollBody = document.getElementById('ud-detail-scroll-body');
+      if (scrollBody) scrollBody.scrollTop = 0;
+
+      modal.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        modal.classList.add('is-open');
+      });
+    };
+
+    window.closeUpdateDataDetailModal = function() {
+      const modal = document.getElementById('view-updatedata-modal');
+      if (!modal || modal.classList.contains('hidden')) return;
+      modal.classList.remove('is-open');
+      setTimeout(() => {
+        modal.classList.add('hidden');
+      }, 220);
+    };
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const detailModal = document.getElementById('view-updatedata-modal');
+        if (detailModal && !detailModal.classList.contains('hidden')) {
+          closeUpdateDataDetailModal();
+        }
+      }
+    });
+
+        window.editUpdateDataPost = function(postId) {
       const post = updateDataCache.find(p => p.id === postId);
       if (!post) return alert('ไม่พบโพสต์นี้ กรุณากดรีเฟรชข้อมูล');
 
@@ -1810,7 +2714,21 @@
       const followupListEl = document.getElementById('overview-followup-list');
       if (followupCountEl) followupCountEl.textContent = followUpTasks.length;
       const latest10FollowUp = getLatest10ByTime(followUpTasks, t => t.createdAt);
-      if (followupListEl) followupListEl.innerHTML = latest10FollowUp.map(t => `<div class="rounded-lg bg-white border border-amber-100 p-2"><div class="font-semibold text-slate-700">${escapeHtml(t.title || 'งานไม่มีชื่อ')}</div><div class="text-[10px] text-slate-500 mt-1">${escapeHtml(t.project || '-')} · ${escapeHtml(t.assignedToName || '-')}</div></div>`).join('') || '<div class="text-xs text-slate-400">ไม่มีงานที่ต้อง Follow Up</div>';
+      if (followupListEl) {
+        followupListEl.innerHTML = latest10FollowUp.map(t => {
+          const created = t.createdAt?.toDate ? t.createdAt.toDate() : (t.createdAt ? new Date(t.createdAt) : null);
+          const daysPending = created && !isNaN(created.getTime()) ? Math.max(0, Math.floor((Date.now() - created.getTime()) / (24 * 60 * 60 * 1000))) : 0;
+          return `
+            <div onclick="switchView('dispatch')" class="udfu-followup-item cursor-pointer">
+              <div class="flex items-start justify-between gap-2">
+                <div class="font-semibold text-white text-xs leading-snug truncate">${escapeHtml(t.title || 'งานไม่มีชื่อ')}</div>
+                <span class="shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-fuchsia-500/25 text-fuchsia-200 border border-fuchsia-300/30">${daysPending} วัน</span>
+              </div>
+              <div class="text-[10px] text-purple-200/80 mt-1 truncate">${escapeHtml(t.project || '-')} · ${escapeHtml(t.assignedToName || '-')}</div>
+            </div>
+          `;
+        }).join('') || '<div class="udfu-empty-state">ไม่มีงานที่ต้อง Follow Up ในขณะนี้</div>';
+      }
 
       const pctDone = total > 0 ? Math.round((doneTasks.length / total) * 100) : 0;
       const pctProg = total > 0 ? 100 - pctDone : 0;
@@ -3730,21 +4648,9 @@
 
     function updateDateFilterOptions() {
       const selectEl = document.getElementById('filter-date-select');
-      const statusSelectEl = document.getElementById('filter-status-select');
       const tabTasks = allTasks.filter(t =>
         currentTab === 'received' ? t.assignedToEmail === currentUser.email : t.assignedByEmail === currentUser.email
       );
-
-      if (statusSelectEl) {
-        const doneCount = tabTasks.filter(t => t.status === 'done').length;
-        const pendingCount = tabTasks.length - doneCount;
-        statusSelectEl.innerHTML = `
-          <option value="all">ทุกสถานะ (${tabTasks.length} งาน)</option>
-          <option value="pending">ยังไม่เสร็จ (${pendingCount} งาน)</option>
-          <option value="done">เสร็จแล้ว (${doneCount} งาน)</option>
-        `;
-        statusSelectEl.value = ['all', 'pending', 'done'].includes(selectedStatusFilter) ? selectedStatusFilter : 'all';
-      }
 
       const dateCounts = {};
       tabTasks.forEach(t => {
@@ -3765,11 +4671,6 @@
       selectEl.value = sortedDates.includes(selectedDateFilter) ? selectedDateFilter : 'all';
     }
 
-    document.getElementById('filter-status-select').addEventListener('change', (e) => {
-      selectedStatusFilter = e.target.value;
-      renderTasks();
-    });
-
     document.getElementById('filter-date-select').addEventListener('change', (e) => {
       selectedDateFilter = e.target.value;
       document.getElementById('filter-date-picker').value = selectedDateFilter === 'all' ? '' : selectedDateFilter;
@@ -3782,9 +4683,7 @@
     });
 
     document.getElementById('clear-date-filter').addEventListener('click', () => {
-      selectedStatusFilter = 'all';
       selectedDateFilter = 'all';
-      document.getElementById('filter-status-select').value = 'all';
       document.getElementById('filter-date-select').value = 'all';
       document.getElementById('filter-date-picker').value = '';
       renderTasks();
@@ -3836,8 +4735,6 @@
       const filtered = allTasks.filter(t => {
         const matchTab = currentTab === 'received' ? t.assignedToEmail === currentUser.email : t.assignedByEmail === currentUser.email;
         if (!matchTab) return false;
-        if (selectedStatusFilter === 'done' && t.status !== 'done') return false;
-        if (selectedStatusFilter === 'pending' && t.status === 'done') return false;
         if (selectedDateFilter !== 'all' && getLocalDateKey(t.createdAt) !== selectedDateFilter) {
           return false;
         }
@@ -3934,49 +4831,42 @@
               <span class="text-xs px-2.5 py-0.5 rounded-full font-medium ${isDone ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
                 ${isDone ? 'เสร็จแล้ว' : 'ยังไม่เสร็จ'}
               </span>
-              <h4 class="font-bold text-base ${isDone ? 'text-slate-500' : 'text-slate-800'}">${escapeHtml(task.title)}</h4>
+              <h4 class="font-bold text-base ${isDone ? 'text-slate-600' : 'text-slate-800'}">${escapeHtml(task.title)}</h4>
             </div>
             ${projectInfoHtml}
-            ${task.detail ? `<p class="text-sm text-slate-600 mt-1.5">${escapeHtml(task.detail)}</p>` : ''}
+            <p class="text-sm text-slate-600 mt-1.5">${escapeHtml(task.detail || '-')}</p>
             ${filePathHtml}
             ${urlRefHtml}
-            <p class="text-xs text-slate-400 mt-2">
-              ${currentTab === 'received' ? `สั่งโดย: ${escapeHtml(task.assignedByName)}` : `มอบหมายให้: ${escapeHtml(task.assignedToName)}`}
-              <span class="mx-1.5">•</span>
-              ส่งงานเมื่อ: ${formatAssignedDateTime(task.createdAt)}
-            </p>
             ${completionInfoHtml}
+            <div class="text-xs text-slate-400 mt-2.5 flex flex-wrap gap-x-4 gap-y-1">
+              <span>${currentTab === 'received' ? 'สั่งโดย: ' + escapeHtml(task.assignedByName) : 'ส่งให้: ' + escapeHtml(task.assignedToName)}</span>
+              <span>วันที่สั่ง: ${formatAssignedDateTime(task.createdAt)}</span>
+            </div>
           </div>
-          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
-            ${actionButtonsHtml}
-          </div>
+          ${actionButtonsHtml}
         `;
         listEl.appendChild(card);
       });
     }
 
-    window.openImageLightbox = (taskId) => {
-      const task = allTasks.find(t => t.id === taskId);
-      if (!task || !task.imageData) return;
-      document.getElementById('lightbox-img').src = task.imageData;
-      document.getElementById('lightbox-caption').textContent = task.imageName || task.title;
+    window.openImageLightbox = (src, caption) => {
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('lightbox-caption').textContent = caption || 'รูปภาพประกอบ';
       document.getElementById('image-lightbox').classList.remove('hidden');
     };
-
     window.closeImageLightbox = () => {
       document.getElementById('image-lightbox').classList.add('hidden');
+      document.getElementById('lightbox-img').src = '';
     };
 
-    window.openCompleteModal = (id) => {
-      const task = allTasks.find(t => t.id === id);
+    window.openCompleteModal = (taskId) => {
+      const task = allTasks.find(t => t.id === taskId);
       if (!task) return;
-      document.getElementById('modal-task-id').value = id;
-      document.getElementById('modal-task-title').textContent = `งาน: ${task.title} (${task.project || '-'} / ${task.houseModel || '-'})`;
-      const today = new Date();
-      const yyyy = today.getFullYear();
-      const mm = String(today.getMonth() + 1).padStart(2, '0');
-      const dd = String(today.getDate()).padStart(2, '0');
-      document.getElementById('modal-complete-date').value = `${yyyy}-${mm}-${dd}`;
+      document.getElementById('modal-task-id').value = taskId;
+      document.getElementById('modal-task-title').textContent =
+        `งาน: ${task.title} (${task.project || '-'} / ${task.houseModel || '-'})`;
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('modal-complete-date').value = today;
       document.getElementById('modal-complete-note').value = '';
       document.getElementById('complete-modal').classList.remove('hidden');
     };
@@ -3987,17 +4877,17 @@
 
     document.getElementById('complete-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const id = document.getElementById('modal-task-id').value;
+      const taskId = document.getElementById('modal-task-id').value;
       const completedDate = document.getElementById('modal-complete-date').value;
       const completedNote = document.getElementById('modal-complete-note').value.trim();
 
       try {
-        await updateDoc(doc(db, "tasks", id), {
+        await updateDoc(doc(db, "tasks", taskId), {
           status: 'done',
           completedDate,
           completedNote
         });
-        await writeAudit("complete_task", id, { completedDate, completedNote });
+        await writeAudit("complete_task", taskId, { completedDate, completedNote });
         showNotification("บันทึกจบงานเรียบร้อยแล้ว");
         document.getElementById('complete-modal').classList.add('hidden');
       } catch (err) {
@@ -4005,70 +4895,130 @@
       }
     });
 
-    window.revertToPending = async (id) => {
-      if (!confirm('ต้องการเปลี่ยนสถานะกลับเป็น "ยังไม่เสร็จ" และล้างบันทึกการจบงานหรือไม่?')) return;
+    window.revertToPending = async (taskId) => {
+      const ok = confirm('ต้องการยกเลิกสถานะเสร็จแล้ว และเปลี่ยนกลับเป็นยังไม่เสร็จใช่หรือไม่?');
+      if (!ok) return;
       try {
-        await updateDoc(doc(db, "tasks", id), {
+        await updateDoc(doc(db, "tasks", taskId), {
           status: 'pending',
           completedDate: '',
           completedNote: ''
         });
-        await writeAudit("reopen_task", id, {});
+        await writeAudit("reopen_task", taskId);
+        showNotification("เปลี่ยนสถานะกลับเป็นยังไม่เสร็จแล้ว");
       } catch (err) {
         alert('อัปเดตไม่สำเร็จ: ' + err.message);
       }
     };
 
-    window.deleteSentTask = async (id) => {
-      const task = allTasks.find(t => t.id === id);
+    window.editSentTask = async (taskId) => {
+      const task = allTasks.find(t => t.id === taskId);
       if (!task) return;
-      if (task.assignedByEmail !== currentUser.email) {
-        alert('คุณสามารถลบได้เฉพาะคำสั่งงานที่ตนเองสร้างเท่านั้น');
-        return;
-      }
-      if (!confirm(`ยืนยันลบคำสั่งงาน "${task.title}" ถาวรหรือไม่?`)) return;
-      try {
-        await writeAudit("delete_task", id, { title: task.title });
-        await deleteDoc(doc(db, "tasks", id));
-        showNotification("ลบคำสั่งงานเรียบร้อยแล้ว");
-      } catch (err) {
-        alert('ลบคำสั่งงานไม่สำเร็จ: ' + err.message);
-      }
+
+      const oldModal = document.getElementById('edit-task-modal');
+      if (oldModal) oldModal.remove();
+
+      const modal = document.createElement('div');
+      modal.id = 'edit-task-modal';
+      modal.className = 'fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4';
+      modal.innerHTML = `
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden border border-slate-200">
+          <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+            <div>
+              <h3 class="text-base font-semibold text-slate-800">แก้ไขงาน</h3>
+              <p class="text-xs text-slate-500 mt-0.5">ปรับปรุงรายละเอียดคำสั่งงานที่ส่งไปแล้ว</p>
+            </div>
+            <button type="button" id="edit-task-close" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 transition">✕</button>
+          </div>
+          <form id="edit-task-form" class="p-5 space-y-4">
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">หัวข้องาน <span class="text-rose-500">*</span></label>
+              <input id="edit-task-title" type="text" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">โครงการ</label>
+                <input id="edit-task-project" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">แบบบ้าน</label>
+                <input id="edit-task-model" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">ที่อยู่ไฟล์ / โฟลเดอร์</label>
+              <input id="edit-task-file" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">ลิงก์อ้างอิง (URL Reference)</label>
+              <input id="edit-task-url-ref" type="url" placeholder="https://..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">รายละเอียดเพิ่มเติม</label>
+              <textarea id="edit-task-detail" rows="3" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+            </div>
+            <div class="pt-2 flex justify-end gap-2 border-t border-slate-100">
+              <button type="button" id="edit-task-cancel" class="px-4 py-2 rounded-xl text-xs font-medium border border-slate-200 text-slate-600 hover:bg-slate-50 transition">ยกเลิก</button>
+              <button type="submit" id="edit-task-save" class="px-4 py-2 rounded-xl text-xs font-medium bg-blue-600 text-white hover:bg-blue-700 transition">บันทึกการแก้ไข</button>
+            </div>
+          </form>
+        </div>
+      `;
+      document.body.appendChild(modal);
+
+      document.getElementById('edit-task-title').value = task.title || '';
+      document.getElementById('edit-task-project').value = task.project || '';
+      document.getElementById('edit-task-model').value = task.houseModel || '';
+      document.getElementById('edit-task-file').value = task.filePath || '';
+      document.getElementById('edit-task-url-ref').value = task.urlRef || '';
+      document.getElementById('edit-task-detail').value = task.detail || '';
+
+      const closeModal = () => modal.remove();
+      document.getElementById('edit-task-close').addEventListener('click', closeModal);
+      document.getElementById('edit-task-cancel').addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+      document.getElementById('edit-task-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const newTitle = document.getElementById('edit-task-title').value.trim();
+        if (!newTitle) return alert('กรุณาระบุหัวข้องาน');
+
+        const saveBtn = document.getElementById('edit-task-save');
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'กำลังบันทึก...';
+
+        const updates = {
+          title: newTitle,
+          project: document.getElementById('edit-task-project').value.trim(),
+          houseModel: document.getElementById('edit-task-model').value.trim(),
+          filePath: document.getElementById('edit-task-file').value.trim(),
+          urlRef: document.getElementById('edit-task-url-ref').value.trim(),
+          detail: document.getElementById('edit-task-detail').value.trim(),
+          updatedAt: serverTimestamp()
+        };
+
+        try {
+          await updateDoc(doc(db, "tasks", taskId), updates);
+          await writeAudit("edit_task", taskId, updates);
+          showNotification("บันทึกการแก้ไขงานแล้ว");
+          closeModal();
+        } catch (err) {
+          saveBtn.disabled = false;
+          saveBtn.textContent = 'บันทึกการแก้ไข';
+          alert('แก้ไขไม่สำเร็จ: ' + err.message);
+        }
+      });
     };
 
-    window.editSentTask = async (id) => {
-      const task = allTasks.find(t => t.id === id);
-      if (!task) return;
-      if (task.assignedByEmail !== currentUser.email) {
-        showNotification('คุณแก้ไขได้เฉพาะงานที่ตนเองเป็นผู้สั่งเท่านั้น');
-        return;
-      }
-      const newTitle = prompt('แก้ไขหัวข้องาน:', task.title || '');
-      if (newTitle === null || !newTitle.trim()) return;
-      const newProject = prompt('แก้ไขโครงการ:', task.project || '');
-      if (newProject === null) return;
-      const newHouseModel = prompt('แก้ไขแบบบ้าน:', task.houseModel || '');
-      if (newHouseModel === null) return;
-      const newFilePath = prompt('แก้ไขที่อยู่ไฟล์ / โฟลเดอร์:', task.filePath || '');
-      if (newFilePath === null) return;
-      const newUrlRef = prompt('แก้ไขลิงก์อ้างอิง (URL Reference):', task.urlRef || '');
-      if (newUrlRef === null) return;
-      const newDetail = prompt('แก้ไขรายละเอียดงาน:', task.detail || '');
-      if (newDetail === null) return;
+    window.deleteSentTask = async (taskId) => {
+      const ok = confirm('ยืนยันลบคำสั่งงานนี้ใช่หรือไม่? (จะหายไปจากทั้งหน้าของคุณและผู้รับงาน)');
+      if (!ok) return;
       try {
-        await updateDoc(doc(db, "tasks", id), {
-          title: newTitle.trim(),
-          project: newProject.trim(),
-          houseModel: newHouseModel.trim(),
-          filePath: newFilePath.trim(),
-          urlRef: newUrlRef.trim(),
-          detail: newDetail.trim(),
-          updatedAt: serverTimestamp()
-        });
-        await writeAudit("edit_task", id, { title: newTitle.trim(), project: newProject.trim(), urlRef: newUrlRef.trim() });
-        showNotification("แก้ไขข้อมูลงานเรียบร้อยแล้ว");
+        await deleteDoc(doc(db, "tasks", taskId));
+        await writeAudit("delete_task", taskId);
+        showNotification("ลบคำสั่งงานเรียบร้อยแล้ว");
       } catch (err) {
-        showNotification('แก้ไขงานไม่สำเร็จ: ' + err.message);
+        alert('ลบไม่สำเร็จ: ' + err.message);
       }
     };
   </script>
