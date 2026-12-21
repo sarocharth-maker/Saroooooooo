@@ -486,6 +486,10 @@
                   <input type="text" id="task-file-path" placeholder="เช่น N:\Engineer_Estimate\... หรือลิงก์โฟลเดอร์งาน" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
                 </div>
                 <div class="sm:col-span-2">
+                  <label class="block text-xs font-medium text-slate-600 mb-1">ลิงก์อ้างอิง (URL Reference)</label>
+                  <input type="url" id="task-url-ref" placeholder="เช่น https://drive.google.com/... หรือ https://..." class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="sm:col-span-2">
                   <label class="block text-xs font-medium text-slate-600 mb-1">รายละเอียดเพิ่มเติม</label>
                   <input type="text" id="task-detail" placeholder="ระบุรายละเอียดหรือกำหนดส่ง..." class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
                 </div>
@@ -3647,6 +3651,7 @@
         const project = document.getElementById('task-project').value.trim();
         const houseModel = document.getElementById('task-house-model').value.trim();
         const filePath = document.getElementById('task-file-path').value.trim();
+        const urlRef = document.getElementById('task-url-ref').value.trim();
         const detail = document.getElementById('task-detail').value.trim();
         const toEmail = document.getElementById('task-assignee').value;
 
@@ -3655,6 +3660,7 @@
           project,
           houseModel,
           filePath,
+          urlRef,
           detail,
           assignedByEmail: currentUser.email,
           assignedByName: getCurrentOperatorName(),
@@ -3665,7 +3671,7 @@
           completedNote: '',
           createdAt: serverTimestamp()
         });
-        await writeAudit("create_task", newTaskRef.id, { title, project, houseModel, assignedToEmail: toEmail });
+        await writeAudit("create_task", newTaskRef.id, { title, project, houseModel, assignedToEmail: toEmail, urlRef });
         showNotification("มอบหมายงานเรียบร้อยแล้ว");
 
         document.getElementById('task-form').reset();
@@ -3849,6 +3855,18 @@
           </div>
         ` : '';
 
+        const urlRefHtml = task.urlRef ? `
+          <div class="mt-2 p-2.5 bg-indigo-50/70 border border-indigo-200 rounded-xl text-xs text-indigo-950 flex flex-wrap items-center justify-between gap-2">
+            <div class="break-all min-w-0">
+              <strong>URL Reference:</strong>
+              <a href="${escapeHtml(task.urlRef)}" target="_blank" rel="noopener noreferrer" class="underline text-indigo-700 hover:text-indigo-900 ml-1">${escapeHtml(task.urlRef)}</a>
+            </div>
+            <button type="button" data-copy-path="${escapeHtml(task.urlRef)}" class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-medium shrink-0 transition">
+              คัดลอกลิงก์
+            </button>
+          </div>
+        ` : '';
+
         const completionInfoHtml = isDone ? `
           <div class="mt-2.5 p-2.5 bg-emerald-50/80 border border-emerald-200 rounded-xl text-xs text-emerald-900">
             <div><strong>วันที่เสร็จ:</strong> ${formatDateTH(task.completedDate)}</div>
@@ -3893,6 +3911,7 @@
             ${projectInfoHtml}
             <p class="text-sm text-slate-600 mt-1.5">${escapeHtml(task.detail || '-')}</p>
             ${filePathHtml}
+            ${urlRefHtml}
             ${completionInfoHtml}
             <div class="text-xs text-slate-400 mt-2.5 flex flex-wrap gap-x-4 gap-y-1">
               <span>${currentTab === 'received' ? 'สั่งโดย: ' + escapeHtml(task.assignedByName) : 'ส่งให้: ' + escapeHtml(task.assignedToName)}</span>
@@ -4006,6 +4025,10 @@
               <input id="edit-task-file" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
             </div>
             <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">ลิงก์อ้างอิง (URL Reference)</label>
+              <input id="edit-task-url-ref" type="url" placeholder="https://..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div>
               <label class="block text-xs font-medium text-slate-700 mb-1">รายละเอียดเพิ่มเติม</label>
               <textarea id="edit-task-detail" rows="3" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
             </div>
@@ -4022,6 +4045,7 @@
       document.getElementById('edit-task-project').value = task.project || '';
       document.getElementById('edit-task-model').value = task.houseModel || '';
       document.getElementById('edit-task-file').value = task.filePath || '';
+      document.getElementById('edit-task-url-ref').value = task.urlRef || '';
       document.getElementById('edit-task-detail').value = task.detail || '';
 
       const closeModal = () => modal.remove();
@@ -4043,6 +4067,7 @@
           project: document.getElementById('edit-task-project').value.trim(),
           houseModel: document.getElementById('edit-task-model').value.trim(),
           filePath: document.getElementById('edit-task-file').value.trim(),
+          urlRef: document.getElementById('edit-task-url-ref').value.trim(),
           detail: document.getElementById('edit-task-detail').value.trim(),
           updatedAt: serverTimestamp()
         };
