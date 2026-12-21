@@ -506,7 +506,13 @@
               </div>
 
               <div class="bg-white px-3.5 py-2 rounded-xl border border-slate-200/80 shadow-2xs flex flex-wrap items-center gap-2">
-                <span class="text-xs font-medium text-slate-600">วันที่ส่งงาน:</span>
+                <span class="text-xs font-medium text-slate-600">สถานะ:</span>
+                <select id="filter-status-select" class="px-2.5 py-1 text-xs border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  <option value="all">ทุกสถานะ (ทั้งหมด)</option>
+                  <option value="pending">ยังไม่เสร็จ</option>
+                  <option value="done">เสร็จแล้ว</option>
+                </select>
+                <span class="text-xs font-medium text-slate-600 ml-1">วันที่ส่งงาน:</span>
                 <select id="filter-date-select" class="px-2.5 py-1 text-xs border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
                   <option value="all">ทุกวันที่ (ทั้งหมด)</option>
                 </select>
@@ -1164,6 +1170,7 @@
     let allTasks = [];
     let currentView = 'overview';
     let currentTab = 'received';
+    let selectedStatusFilter = 'all';
     let selectedDateFilter = 'all';
     let searchKeyword = '';
     let attachedImageBase64 = '';
@@ -3723,9 +3730,21 @@
 
     function updateDateFilterOptions() {
       const selectEl = document.getElementById('filter-date-select');
+      const statusSelectEl = document.getElementById('filter-status-select');
       const tabTasks = allTasks.filter(t =>
         currentTab === 'received' ? t.assignedToEmail === currentUser.email : t.assignedByEmail === currentUser.email
       );
+
+      if (statusSelectEl) {
+        const doneCount = tabTasks.filter(t => t.status === 'done').length;
+        const pendingCount = tabTasks.length - doneCount;
+        statusSelectEl.innerHTML = `
+          <option value="all">ทุกสถานะ (${tabTasks.length} งาน)</option>
+          <option value="pending">ยังไม่เสร็จ (${pendingCount} งาน)</option>
+          <option value="done">เสร็จแล้ว (${doneCount} งาน)</option>
+        `;
+        statusSelectEl.value = ['all', 'pending', 'done'].includes(selectedStatusFilter) ? selectedStatusFilter : 'all';
+      }
 
       const dateCounts = {};
       tabTasks.forEach(t => {
@@ -3746,6 +3765,11 @@
       selectEl.value = sortedDates.includes(selectedDateFilter) ? selectedDateFilter : 'all';
     }
 
+    document.getElementById('filter-status-select').addEventListener('change', (e) => {
+      selectedStatusFilter = e.target.value;
+      renderTasks();
+    });
+
     document.getElementById('filter-date-select').addEventListener('change', (e) => {
       selectedDateFilter = e.target.value;
       document.getElementById('filter-date-picker').value = selectedDateFilter === 'all' ? '' : selectedDateFilter;
@@ -3758,7 +3782,9 @@
     });
 
     document.getElementById('clear-date-filter').addEventListener('click', () => {
+      selectedStatusFilter = 'all';
       selectedDateFilter = 'all';
+      document.getElementById('filter-status-select').value = 'all';
       document.getElementById('filter-date-select').value = 'all';
       document.getElementById('filter-date-picker').value = '';
       renderTasks();
@@ -3810,6 +3836,8 @@
       const filtered = allTasks.filter(t => {
         const matchTab = currentTab === 'received' ? t.assignedToEmail === currentUser.email : t.assignedByEmail === currentUser.email;
         if (!matchTab) return false;
+        if (selectedStatusFilter === 'done' && t.status !== 'done') return false;
+        if (selectedStatusFilter === 'pending' && t.status === 'done') return false;
         if (selectedDateFilter !== 'all' && getLocalDateKey(t.createdAt) !== selectedDateFilter) {
           return false;
         }
@@ -3906,42 +3934,49 @@
               <span class="text-xs px-2.5 py-0.5 rounded-full font-medium ${isDone ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
                 ${isDone ? 'เสร็จแล้ว' : 'ยังไม่เสร็จ'}
               </span>
-              <h4 class="font-bold text-base ${isDone ? 'text-slate-600' : 'text-slate-800'}">${escapeHtml(task.title)}</h4>
+              <h4 class="font-bold text-base ${isDone ? 'text-slate-500' : 'text-slate-800'}">${escapeHtml(task.title)}</h4>
             </div>
             ${projectInfoHtml}
-            <p class="text-sm text-slate-600 mt-1.5">${escapeHtml(task.detail || '-')}</p>
+            ${task.detail ? `<p class="text-sm text-slate-600 mt-1.5">${escapeHtml(task.detail)}</p>` : ''}
             ${filePathHtml}
             ${urlRefHtml}
+            <p class="text-xs text-slate-400 mt-2">
+              ${currentTab === 'received' ? `สั่งโดย: ${escapeHtml(task.assignedByName)}` : `มอบหมายให้: ${escapeHtml(task.assignedToName)}`}
+              <span class="mx-1.5">•</span>
+              ส่งงานเมื่อ: ${formatAssignedDateTime(task.createdAt)}
+            </p>
             ${completionInfoHtml}
-            <div class="text-xs text-slate-400 mt-2.5 flex flex-wrap gap-x-4 gap-y-1">
-              <span>${currentTab === 'received' ? 'สั่งโดย: ' + escapeHtml(task.assignedByName) : 'ส่งให้: ' + escapeHtml(task.assignedToName)}</span>
-              <span>วันที่สั่ง: ${formatAssignedDateTime(task.createdAt)}</span>
-            </div>
           </div>
-          ${actionButtonsHtml}
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+            ${actionButtonsHtml}
+          </div>
         `;
         listEl.appendChild(card);
       });
     }
 
-    window.openImageLightbox = (src, caption) => {
-      document.getElementById('lightbox-img').src = src;
-      document.getElementById('lightbox-caption').textContent = caption || 'รูปภาพประกอบ';
+    window.openImageLightbox = (taskId) => {
+      const task = allTasks.find(t => t.id === taskId);
+      if (!task || !task.imageData) return;
+      document.getElementById('lightbox-img').src = task.imageData;
+      document.getElementById('lightbox-caption').textContent = task.imageName || task.title;
       document.getElementById('image-lightbox').classList.remove('hidden');
     };
+
     window.closeImageLightbox = () => {
       document.getElementById('image-lightbox').classList.add('hidden');
-      document.getElementById('lightbox-img').src = '';
     };
 
-    window.openCompleteModal = (taskId) => {
-      const task = allTasks.find(t => t.id === taskId);
+    window.openCompleteModal = (id) => {
+      const task = allTasks.find(t => t.id === id);
       if (!task) return;
-      document.getElementById('modal-task-id').value = taskId;
-      document.getElementById('modal-task-title').textContent =
-        `งาน: ${task.title} (${task.project || '-'} / ${task.houseModel || '-'})`;
-      const today = new Date().toISOString().split('T')[0];
-      document.getElementById('modal-complete-date').value = today;
+      document.getElementById('modal-task-id').value = id;
+      document.getElementById('modal-task-title').textContent = `งาน: ${task.title} (${task.project || '-'} / ${task.houseModel || '-'})`;
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      document.getElementById('modal-complete-date').value = `${yyyy}-${mm}-${dd}`;
       document.getElementById('modal-complete-note').value = '';
       document.getElementById('complete-modal').classList.remove('hidden');
     };
@@ -3952,17 +3987,17 @@
 
     document.getElementById('complete-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const taskId = document.getElementById('modal-task-id').value;
+      const id = document.getElementById('modal-task-id').value;
       const completedDate = document.getElementById('modal-complete-date').value;
       const completedNote = document.getElementById('modal-complete-note').value.trim();
 
       try {
-        await updateDoc(doc(db, "tasks", taskId), {
+        await updateDoc(doc(db, "tasks", id), {
           status: 'done',
           completedDate,
           completedNote
         });
-        await writeAudit("complete_task", taskId, { completedDate, completedNote });
+        await writeAudit("complete_task", id, { completedDate, completedNote });
         showNotification("บันทึกจบงานเรียบร้อยแล้ว");
         document.getElementById('complete-modal').classList.add('hidden');
       } catch (err) {
@@ -3970,130 +4005,70 @@
       }
     });
 
-    window.revertToPending = async (taskId) => {
-      const ok = confirm('ต้องการยกเลิกสถานะเสร็จแล้ว และเปลี่ยนกลับเป็นยังไม่เสร็จใช่หรือไม่?');
-      if (!ok) return;
+    window.revertToPending = async (id) => {
+      if (!confirm('ต้องการเปลี่ยนสถานะกลับเป็น "ยังไม่เสร็จ" และล้างบันทึกการจบงานหรือไม่?')) return;
       try {
-        await updateDoc(doc(db, "tasks", taskId), {
+        await updateDoc(doc(db, "tasks", id), {
           status: 'pending',
           completedDate: '',
           completedNote: ''
         });
-        await writeAudit("reopen_task", taskId);
-        showNotification("เปลี่ยนสถานะกลับเป็นยังไม่เสร็จแล้ว");
+        await writeAudit("reopen_task", id, {});
       } catch (err) {
         alert('อัปเดตไม่สำเร็จ: ' + err.message);
       }
     };
 
-    window.editSentTask = async (taskId) => {
-      const task = allTasks.find(t => t.id === taskId);
+    window.deleteSentTask = async (id) => {
+      const task = allTasks.find(t => t.id === id);
       if (!task) return;
-
-      const oldModal = document.getElementById('edit-task-modal');
-      if (oldModal) oldModal.remove();
-
-      const modal = document.createElement('div');
-      modal.id = 'edit-task-modal';
-      modal.className = 'fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4';
-      modal.innerHTML = `
-        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden border border-slate-200">
-          <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
-            <div>
-              <h3 class="text-base font-semibold text-slate-800">แก้ไขงาน</h3>
-              <p class="text-xs text-slate-500 mt-0.5">ปรับปรุงรายละเอียดคำสั่งงานที่ส่งไปแล้ว</p>
-            </div>
-            <button type="button" id="edit-task-close" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 transition">✕</button>
-          </div>
-          <form id="edit-task-form" class="p-5 space-y-4">
-            <div>
-              <label class="block text-xs font-medium text-slate-700 mb-1">หัวข้องาน <span class="text-rose-500">*</span></label>
-              <input id="edit-task-title" type="text" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-medium text-slate-700 mb-1">โครงการ</label>
-                <input id="edit-task-project" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-              </div>
-              <div>
-                <label class="block text-xs font-medium text-slate-700 mb-1">แบบบ้าน</label>
-                <input id="edit-task-model" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-              </div>
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-700 mb-1">ที่อยู่ไฟล์ / โฟลเดอร์</label>
-              <input id="edit-task-file" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-700 mb-1">ลิงก์อ้างอิง (URL Reference)</label>
-              <input id="edit-task-url-ref" type="url" placeholder="https://..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-700 mb-1">รายละเอียดเพิ่มเติม</label>
-              <textarea id="edit-task-detail" rows="3" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
-            </div>
-            <div class="pt-2 flex justify-end gap-2 border-t border-slate-100">
-              <button type="button" id="edit-task-cancel" class="px-4 py-2 rounded-xl text-xs font-medium border border-slate-200 text-slate-600 hover:bg-slate-50 transition">ยกเลิก</button>
-              <button type="submit" id="edit-task-save" class="px-4 py-2 rounded-xl text-xs font-medium bg-blue-600 text-white hover:bg-blue-700 transition">บันทึกการแก้ไข</button>
-            </div>
-          </form>
-        </div>
-      `;
-      document.body.appendChild(modal);
-
-      document.getElementById('edit-task-title').value = task.title || '';
-      document.getElementById('edit-task-project').value = task.project || '';
-      document.getElementById('edit-task-model').value = task.houseModel || '';
-      document.getElementById('edit-task-file').value = task.filePath || '';
-      document.getElementById('edit-task-url-ref').value = task.urlRef || '';
-      document.getElementById('edit-task-detail').value = task.detail || '';
-
-      const closeModal = () => modal.remove();
-      document.getElementById('edit-task-close').addEventListener('click', closeModal);
-      document.getElementById('edit-task-cancel').addEventListener('click', closeModal);
-      modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
-
-      document.getElementById('edit-task-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const newTitle = document.getElementById('edit-task-title').value.trim();
-        if (!newTitle) return alert('กรุณาระบุหัวข้องาน');
-
-        const saveBtn = document.getElementById('edit-task-save');
-        saveBtn.disabled = true;
-        saveBtn.textContent = 'กำลังบันทึก...';
-
-        const updates = {
-          title: newTitle,
-          project: document.getElementById('edit-task-project').value.trim(),
-          houseModel: document.getElementById('edit-task-model').value.trim(),
-          filePath: document.getElementById('edit-task-file').value.trim(),
-          urlRef: document.getElementById('edit-task-url-ref').value.trim(),
-          detail: document.getElementById('edit-task-detail').value.trim(),
-          updatedAt: serverTimestamp()
-        };
-
-        try {
-          await updateDoc(doc(db, "tasks", taskId), updates);
-          await writeAudit("edit_task", taskId, updates);
-          showNotification("บันทึกการแก้ไขงานแล้ว");
-          closeModal();
-        } catch (err) {
-          saveBtn.disabled = false;
-          saveBtn.textContent = 'บันทึกการแก้ไข';
-          alert('แก้ไขไม่สำเร็จ: ' + err.message);
-        }
-      });
-    };
-
-    window.deleteSentTask = async (taskId) => {
-      const ok = confirm('ยืนยันลบคำสั่งงานนี้ใช่หรือไม่? (จะหายไปจากทั้งหน้าของคุณและผู้รับงาน)');
-      if (!ok) return;
+      if (task.assignedByEmail !== currentUser.email) {
+        alert('คุณสามารถลบได้เฉพาะคำสั่งงานที่ตนเองสร้างเท่านั้น');
+        return;
+      }
+      if (!confirm(`ยืนยันลบคำสั่งงาน "${task.title}" ถาวรหรือไม่?`)) return;
       try {
-        await deleteDoc(doc(db, "tasks", taskId));
-        await writeAudit("delete_task", taskId);
+        await writeAudit("delete_task", id, { title: task.title });
+        await deleteDoc(doc(db, "tasks", id));
         showNotification("ลบคำสั่งงานเรียบร้อยแล้ว");
       } catch (err) {
-        alert('ลบไม่สำเร็จ: ' + err.message);
+        alert('ลบคำสั่งงานไม่สำเร็จ: ' + err.message);
+      }
+    };
+
+    window.editSentTask = async (id) => {
+      const task = allTasks.find(t => t.id === id);
+      if (!task) return;
+      if (task.assignedByEmail !== currentUser.email) {
+        showNotification('คุณแก้ไขได้เฉพาะงานที่ตนเองเป็นผู้สั่งเท่านั้น');
+        return;
+      }
+      const newTitle = prompt('แก้ไขหัวข้องาน:', task.title || '');
+      if (newTitle === null || !newTitle.trim()) return;
+      const newProject = prompt('แก้ไขโครงการ:', task.project || '');
+      if (newProject === null) return;
+      const newHouseModel = prompt('แก้ไขแบบบ้าน:', task.houseModel || '');
+      if (newHouseModel === null) return;
+      const newFilePath = prompt('แก้ไขที่อยู่ไฟล์ / โฟลเดอร์:', task.filePath || '');
+      if (newFilePath === null) return;
+      const newUrlRef = prompt('แก้ไขลิงก์อ้างอิง (URL Reference):', task.urlRef || '');
+      if (newUrlRef === null) return;
+      const newDetail = prompt('แก้ไขรายละเอียดงาน:', task.detail || '');
+      if (newDetail === null) return;
+      try {
+        await updateDoc(doc(db, "tasks", id), {
+          title: newTitle.trim(),
+          project: newProject.trim(),
+          houseModel: newHouseModel.trim(),
+          filePath: newFilePath.trim(),
+          urlRef: newUrlRef.trim(),
+          detail: newDetail.trim(),
+          updatedAt: serverTimestamp()
+        });
+        await writeAudit("edit_task", id, { title: newTitle.trim(), project: newProject.trim(), urlRef: newUrlRef.trim() });
+        showNotification("แก้ไขข้อมูลงานเรียบร้อยแล้ว");
+      } catch (err) {
+        showNotification('แก้ไขงานไม่สำเร็จ: ' + err.message);
       }
     };
   </script>
