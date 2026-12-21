@@ -1239,7 +1239,13 @@
               </div>
 
               <div class="bg-white px-3.5 py-2 rounded-xl border border-slate-200/80 shadow-2xs flex flex-wrap items-center gap-2">
-                <span class="text-xs font-medium text-slate-600">วันที่ส่งงาน:</span>
+                <span class="text-xs font-medium text-slate-600">สถานะ:</span>
+                <select id="filter-status-select" class="px-2.5 py-1 text-xs border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  <option value="all">ทั้งหมด</option>
+                  <option value="pending">ยังไม่เสร็จ</option>
+                  <option value="done">เสร็จแล้ว</option>
+                </select>
+                <span class="text-xs font-medium text-slate-600 ml-1">วันที่ส่งงาน:</span>
                 <select id="filter-date-select" class="px-2.5 py-1 text-xs border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
                   <option value="all">ทุกวันที่ (ทั้งหมด)</option>
                 </select>
@@ -1963,6 +1969,7 @@
     let currentView = 'overview';
     let currentTab = 'received';
     let selectedDateFilter = 'all';
+    let selectedStatusFilter = 'all';
     let searchKeyword = '';
     let attachedImageBase64 = '';
     let attachedImageName = '';
@@ -4682,8 +4689,15 @@
       renderTasks();
     });
 
+    document.getElementById('filter-status-select').addEventListener('change', (e) => {
+      selectedStatusFilter = e.target.value;
+      renderTasks();
+    });
+
     document.getElementById('clear-date-filter').addEventListener('click', () => {
       selectedDateFilter = 'all';
+      selectedStatusFilter = 'all';
+      document.getElementById('filter-status-select').value = 'all';
       document.getElementById('filter-date-select').value = 'all';
       document.getElementById('filter-date-picker').value = '';
       renderTasks();
@@ -4735,6 +4749,8 @@
       const filtered = allTasks.filter(t => {
         const matchTab = currentTab === 'received' ? t.assignedToEmail === currentUser.email : t.assignedByEmail === currentUser.email;
         if (!matchTab) return false;
+        if (selectedStatusFilter === 'done' && t.status !== 'done') return false;
+        if (selectedStatusFilter === 'pending' && t.status === 'done') return false;
         if (selectedDateFilter !== 'all' && getLocalDateKey(t.createdAt) !== selectedDateFilter) {
           return false;
         }
