@@ -815,6 +815,34 @@
 #app-section aside.boq-sidebar #user-avatar-letter{color:#fff!important}
 #app-section aside.boq-sidebar #logout-btn{color:#ffd24a!important}
 </style>
+<style>
+.sn-board-wrap,.cf-wrap{background:#fffdf4;border:3px solid #2b2552;box-shadow:5px 5px 0 rgba(43,37,82,.28);padding:14px}
+.sn-bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:12px}
+.sn-bar h3{font-weight:700;font-size:17px}.sn-bar small{font-size:11px;color:#6b668f}
+.px-btn{padding:7px 12px;background:#fff;color:#2b2552;border:2px solid #2b2552;box-shadow:3px 3px 0 #2b2552;font-size:12px;font-weight:600}
+.px-btn.gold{background:#ffd24a}.px-btn:active{transform:translate(3px,3px);box-shadow:none}.px-btn:disabled{opacity:.5}
+.sn-board{display:flex;flex-wrap:wrap;gap:22px;align-content:flex-start;min-height:260px;padding:26px 20px;border:8px solid #6f4327;background-color:#c98f55;background-image:radial-gradient(#a96f3d 2px,transparent 2px),radial-gradient(#dca96f 2px,transparent 2px);background-size:16px 16px,22px 22px;font-size:13px}
+.sn-note{position:relative;width:170px;height:160px;padding:18px 12px 8px;text-align:left;background:#ffe873;color:#2b2552;border:2px solid #2b2552;box-shadow:5px 5px 0 rgba(0,0,0,.3);transform:rotate(-2deg);display:flex;flex-direction:column;gap:6px}
+.sn-note:nth-child(4n+2){background:#ffb7c9;transform:rotate(1.5deg)}.sn-note:nth-child(4n+3){background:#b5e8ff;transform:rotate(-1deg)}.sn-note:nth-child(4n){background:#c5f2b0;transform:rotate(2deg)}
+.sn-note::before{content:"";position:absolute;top:-9px;left:calc(50% - 7px);width:14px;height:14px;background:#e0414f;border:2px solid #2b2552;box-shadow:inset 3px 3px 0 #ff8a93}
+.sn-note:hover,.sn-note:focus-visible{transform:rotate(0) scale(1.05)}
+.sn-note b,.sn-note p{overflow:hidden;overflow-wrap:anywhere}.sn-note b{max-height:42px}.sn-note p{flex:1;font-size:11px}
+.sn-note small{font-size:11px;font-weight:600}.sn-note .late{color:#c01020}
+.sn-note.pull{animation:sn-pull .5s steps(6) forwards}
+@keyframes sn-pull{to{transform:translateY(-60px) rotate(14deg);opacity:0}}
+.sx-modal{position:fixed;inset:0;z-index:45;background:rgba(25,20,55,.7);display:flex;align-items:center;justify-content:center;padding:12px}
+.sx-modal[hidden]{display:none}
+.sx-modal>div{width:min(640px,100%);max-height:90vh;overflow:auto;background:#fffdf4;color:#2b2552;padding:18px;font-size:13px}
+.sx-modal h3{font-weight:700;font-size:17px;margin-bottom:10px;overflow-wrap:anywhere}
+.sx-modal label{display:block;font-weight:600;margin:8px 0 3px}
+.sx-modal input,.sx-modal textarea,.sx-modal select{width:100%;padding:7px;border:2px solid #2b2552;background:#fff}
+.sx-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:14px}
+.sx-item{border:2px solid #d9d4f0;padding:8px;margin-top:8px;background:#fff}
+.sx-pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.cf-cat{font-weight:700;margin:12px 0 6px;border-bottom:3px solid #6b5bb5}
+.cf-card{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:#fff;border:2px solid #2b2552;padding:9px 12px;margin-bottom:8px;font-size:13px}
+@media(prefers-reduced-motion:reduce){.sn-note.pull{animation:none}}
+</style>
 </head>
 <body class="text-slate-800 min-h-screen">
 
@@ -1435,74 +1463,20 @@
 
           <!-- ================= ระบบใหม่: BOQ smartCheck (สร้างเช็คลิสต์เตือนตัวเอง) ================= -->
           <div id="smartcheck-section" class="hidden space-y-4">
-            <div class="bg-white p-5 rounded-2xl border border-slate-200/70 shadow-2xs">
-              <div class="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <h3 class="text-lg font-bold text-slate-800">BOQ smartCheck</h3>
-                    <span class="text-xs px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-medium">เช็คลิสต์เตือนตัวเอง • เช็คชั่วคราวไม่เก็บประวัติ</span>
-                  </div>
-                  <p class="text-xs text-slate-500 mt-1">เริ่มจากหน้าว่างเปล่า กดปุ่มสร้างเช็คลิสต์ของงานที่ต้องการ แล้วพิมพ์ข้อเตือนไว้เตือนตัวเองได้เลย</p>
-                </div>
-                <div class="flex flex-wrap items-center gap-2">
-                  <button type="button" id="sc-open-create-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition">
-                    <span>+ สร้างเช็คลิสต์งาน</span>
-                  </button>
-                  <button type="button" id="sc-clear-ticks-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
-                    <span>ล้างติ๊ก</span>
-                  </button>
-                </div>
-              </div>
+  <div class="sn-board-wrap">
+    <div class="sn-bar"><div><h3>📌 กระดานโน้ตของฉัน</h3><small>เห็นเฉพาะบัญชีของคุณ</small></div>
+      <div><button type="button" class="px-btn gold" data-act="note-new">+ แปะโน้ต</button> <button type="button" class="px-btn" data-act="note-archive">🗄 คลังโน้ต</button></div></div>
+    <div id="sn-board" class="sn-board">กำลังโหลด...</div>
+  </div>
+  <div class="cf-wrap">
+    <div class="sn-bar"><div><h3>📋 แบบฟอร์มตรวจรายการคำนวณเบื้องต้น</h3><small>ใช้ร่วมกันทั้งทีม</small></div>
+      <div><button type="button" class="px-btn gold" data-act="form-new">+ สร้างแบบฟอร์ม</button> <button type="button" class="px-btn" data-act="records">🕘 ประวัติการตรวจ</button></div></div>
+    <div id="cf-list">กำลังโหลด...</div>
+  </div>
+</div>
+<div id="sx-modal" class="sx-modal" hidden><div role="dialog" aria-modal="true"></div></div>
 
-              <div id="sc-create-box" class="hidden mt-4 p-4 rounded-2xl bg-blue-50/70 border border-blue-200">
-                <div class="flex items-center justify-between mb-3">
-                  <span class="text-xs font-bold text-blue-900">สร้างเช็คลิสต์งาน / เพิ่มข้อเตือนตัวเอง</span>
-                  <button type="button" id="sc-close-create-btn" class="text-xs text-slate-500 hover:text-slate-800">ปิด</button>
-                </div>
-                <form id="sc-create-form" class="grid grid-cols-1 sm:grid-cols-12 gap-3 text-xs">
-                  <div class="sm:col-span-4">
-                    <label class="block text-slate-600 mb-1">ชื่องาน <span class="text-rose-500">*</span></label>
-                    <input type="text" id="sc-input-job" list="sc-job-datalist" required placeholder="พิมพ์ชื่องานที่ต้องการ" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    <datalist id="sc-job-datalist"></datalist>
-                  </div>
-                  <div class="sm:col-span-8">
-                    <label class="block text-slate-600 mb-1">ข้อความเตือนตัวเอง <span class="text-rose-500">*</span></label>
-                    <input type="text" id="sc-input-note" required placeholder="พิมพ์สิ่งที่อยากเตือนตัวเองก่อนส่งงาน..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                  </div>
-                  <div class="sm:col-span-12 flex justify-end gap-2">
-                    <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold transition">บันทึกข้อเตือน</button>
-                  </div>
-                </form>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-              <div class="lg:col-span-4 bg-white p-4 rounded-2xl border border-slate-200/70 shadow-2xs">
-                <div class="flex items-center justify-between mb-3">
-                  <h4 class="text-sm font-bold text-slate-800">เช็คลิสต์งานของฉัน</h4>
-                  <span id="sc-job-count" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium">0 งาน</span>
-                </div>
-                <div id="sc-job-list" class="space-y-1.5">
-                  <div class="text-xs text-slate-400 text-center py-6">ยังไม่มีเช็คลิสต์งาน</div>
-                </div>
-              </div>
-
-              <div class="lg:col-span-8 bg-white p-5 rounded-2xl border border-slate-200/70 shadow-2xs">
-                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
-                  <div>
-                    <h4 id="sc-active-job-title" class="text-base font-bold text-slate-800">ยังไม่ได้เลือกงาน</h4>
-                    <p id="sc-active-job-meta" class="text-xs text-slate-400 mt-0.5">กดปุ่ม "+ สร้างเช็คลิสต์งาน" เพื่อเริ่มสร้างรายการเตือนตัวเอง</p>
-                  </div>
-                  <span id="sc-tick-summary" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-semibold">ติ๊กแล้ว 0 / 0</span>
-                </div>
-                <div id="sc-reminder-list" class="space-y-2.5">
-                  <div class="text-xs text-slate-400 text-center py-8">ยังไม่มีรายการข้อเตือน</div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- New Project: จัดหมวดงานจาก Checklist -->
+<!-- New Project: จัดหมวดงานจาก Checklist -->
           <div id="newproject-section" class="hidden space-y-4">
             <div class="bg-white p-5 rounded-2xl border border-slate-200/70 shadow-2xs">
               <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
@@ -3482,158 +3456,11 @@
 
     let pendingIssueChange = null;
 
-    // ================= BOQ smartCheck MODULE (CLEAN SLATE REMINDER) =================
+    // BOQ smartCheck ย้ายไปอยู่สคริปต์แยกท้ายไฟล์
     let scRemindersByJob = {};
     let scTickedIds = new Set();
     let scSelectedJob = '';
-
-    function renderSmartCheckPage() {
-      const jobs = Object.keys(scRemindersByJob);
-      if (scSelectedJob && !scRemindersByJob[scSelectedJob]) {
-        scSelectedJob = jobs[0] || '';
-      }
-
-      const datalist = document.getElementById('sc-job-datalist');
-      if (datalist) {
-        datalist.innerHTML = jobs.map(j => `<option value="${escapeHtml(j)}">`).join('');
-      }
-
-      document.getElementById('sc-job-count').textContent = `${jobs.length} งาน`;
-
-      const jobListEl = document.getElementById('sc-job-list');
-      if (jobs.length === 0) {
-        jobListEl.innerHTML = '<div class="text-xs text-slate-400 text-center py-6">ยังไม่มีเช็คลิสต์งาน กด "+ สร้างเช็คลิสต์งาน" ได้เลย</div>';
-      } else {
-        jobListEl.innerHTML = jobs.map(job => {
-          const items = scRemindersByJob[job] || [];
-          const ticked = items.filter(x => scTickedIds.has(x.id)).length;
-          const active = job === scSelectedJob;
-          return `
-            <button type="button" data-sc-select-job="${escapeHtml(job)}" class="w-full text-left px-3.5 py-2.5 rounded-xl border transition flex items-center justify-between gap-2 ${active ? 'bg-blue-600 text-white border-blue-600' : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200/70'}">
-              <span class="text-xs font-semibold truncate">${escapeHtml(job)}</span>
-              <span class="text-[11px] px-2 py-0.5 rounded-full font-bold shrink-0 ${active ? 'bg-white/20 text-white' : 'bg-white text-slate-600 border border-slate-200'}">${ticked}/${items.length}</span>
-            </button>
-          `;
-        }).join('');
-      }
-
-      const titleEl = document.getElementById('sc-active-job-title');
-      const metaEl = document.getElementById('sc-active-job-meta');
-      const summaryEl = document.getElementById('sc-tick-summary');
-      const listEl = document.getElementById('sc-reminder-list');
-
-      if (!scSelectedJob || !scRemindersByJob[scSelectedJob]) {
-        titleEl.textContent = 'ยังไม่ได้เลือกงาน';
-        metaEl.textContent = 'กดปุ่ม "+ สร้างเช็คลิสต์งาน" เพื่อพิมพ์ชื่องานและข้อเตือนตัวเอง';
-        summaryEl.textContent = 'ติ๊กแล้ว 0 / 0';
-        listEl.innerHTML = '<div class="text-xs text-slate-400 text-center py-8">ยังไม่มีรายการข้อเตือน</div>';
-        return;
-      }
-
-      const items = scRemindersByJob[scSelectedJob];
-      const tickedCount = items.filter(x => scTickedIds.has(x.id)).length;
-      titleEl.textContent = scSelectedJob;
-      metaEl.textContent = 'ติ๊กเช็คชั่วคราวเฉพาะรอบนี้ • ไม่เก็บประวัติการติ๊ก';
-      summaryEl.textContent = `ติ๊กแล้ว ${tickedCount} / ${items.length}`;
-
-      listEl.innerHTML = items.map((item, idx) => {
-        const checked = scTickedIds.has(item.id);
-        return `
-          <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl border transition ${checked ? 'bg-emerald-50/60 border-emerald-200' : 'bg-white border-slate-200'}">
-            <label class="flex items-center gap-3 flex-1 min-w-0 cursor-pointer select-none">
-              <input type="checkbox" data-sc-tick="${escapeHtml(item.id)}" ${checked ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer shrink-0">
-              <span class="text-xs font-bold text-slate-400 shrink-0">#${idx + 1}</span>
-              <span class="text-sm font-medium ${checked ? 'line-through text-emerald-800' : 'text-slate-800'} break-words">${escapeHtml(item.text)}</span>
-            </label>
-            <button type="button" data-sc-remove="${escapeHtml(item.id)}" title="ลบข้อเตือนนี้" class="px-2.5 py-1 rounded-lg text-xs text-rose-600 hover:bg-rose-50 transition shrink-0">ลบ</button>
-          </div>
-        `;
-      }).join('');
-    }
-
-    document.getElementById('sc-open-create-btn').addEventListener('click', () => {
-      const box = document.getElementById('sc-create-box');
-      box.classList.remove('hidden');
-      document.getElementById('sc-input-job').value = scSelectedJob || '';
-      document.getElementById('sc-input-note').value = '';
-      document.getElementById('sc-input-job').focus();
-    });
-
-    document.getElementById('sc-close-create-btn').addEventListener('click', () => {
-      document.getElementById('sc-create-box').classList.add('hidden');
-    });
-
-    document.getElementById('sc-clear-ticks-btn').addEventListener('click', () => {
-      scTickedIds.clear();
-      renderSmartCheckPage();
-      showNotification('ล้างติ๊กชั่วคราวแล้ว');
-    });
-
-    document.getElementById('sc-job-list').addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-sc-select-job]');
-      if (!btn) return;
-      scSelectedJob = btn.dataset.scSelectJob;
-      renderSmartCheckPage();
-    });
-
-    document.getElementById('sc-reminder-list').addEventListener('change', (e) => {
-      const cb = e.target.closest('[data-sc-tick]');
-      if (!cb) return;
-      const id = cb.dataset.scTick;
-      if (cb.checked) scTickedIds.add(id);
-      else scTickedIds.delete(id);
-      renderSmartCheckPage();
-    });
-
-    document.getElementById('sc-reminder-list').addEventListener('click', async (e) => {
-      const rmBtn = e.target.closest('[data-sc-remove]');
-      if (!rmBtn || !scSelectedJob) return;
-      const id = rmBtn.dataset.scRemove;
-      scRemindersByJob[scSelectedJob] = (scRemindersByJob[scSelectedJob] || []).filter(x => x.id !== id);
-      if (scRemindersByJob[scSelectedJob].length === 0) {
-        delete scRemindersByJob[scSelectedJob];
-      }
-      scTickedIds.delete(id);
-      if (isSheetApiConfigured()) {
-        try {
-          await postToSheetApi({ action: 'deleteSmartCheck', id });
-        } catch (err) {
-          console.warn('deleteSmartCheck sheet sync:', err);
-        }
-      }
-      renderSmartCheckPage();
-    });
-
-    document.getElementById('sc-create-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const job = document.getElementById('sc-input-job').value.trim();
-      const note = document.getElementById('sc-input-note').value.trim();
-      if (!job || !note) return;
-
-      const submitBtn = e.target.querySelector('button[type="submit"]');
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.textContent = 'กำลังบันทึก...';
-      }
-
-      let id = `rem-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-      try {
-        if (!scRemindersByJob[job]) scRemindersByJob[job] = [];
-        scRemindersByJob[job].push({ id, text: note });
-        scSelectedJob = job;
-        document.getElementById('sc-input-note').value = '';
-        document.getElementById('sc-create-box').classList.add('hidden');
-        renderSmartCheckPage();
-        showNotification(`เพิ่มข้อเตือนในงาน "${job}" แล้ว`);
-      } catch (err) {
-        alert('บันทึกไม่สำเร็จ: ' + err.message);
-      } finally {
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.textContent = 'บันทึกข้อเตือน';
-        }
-      }
-    });
+    function renderSmartCheckPage() {}
 
     function handleStepSelectChange(selectEl) {
       const sheetName = selectEl.dataset.sheet;
@@ -5211,5 +5038,139 @@
       }
     };
   </script>
+<script type="module">
+  // ===== BOQ smartCheck: โน้ตส่วนตัว + แบบฟอร์มตรวจรายการคำนวณ =====
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  const auth = getAuth(), db = getFirestore();
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const CATS = ['งานโครงสร้าง','งานสถาปัตย์','งานสุขาภิบาล','งานไฟฟ้า'];
+  const RESULTS = ['ผ่าน','ต้องแก้ไข','ไม่เกี่ยวข้อง'];
+  let user = null, notes = [], forms = [], records = [], unsubs = [], current = null;
+  const modal = $('sx-modal'), box = modal.firstElementChild;
+  const open = html => { box.innerHTML = html; modal.hidden = false; };
+  const close = () => { modal.hidden = true; box.innerHTML = ''; current = null; };
+  const notesCol = () => collection(db, 'users', user.uid, 'stickyNotes');
+  const when = t => t?.toDate ? t.toDate().toLocaleString('th-TH', {dateStyle:'medium', timeStyle:'short'}) : 'เมื่อสักครู่';
+  const day = d => d ? new Date(d + 'T00:00').toLocaleDateString('th-TH', {dateStyle:'medium'}) : '-';
+  const today = () => new Date().toLocaleDateString('en-CA');
+  const newest = (a, b) => (b.createdAt?.seconds ?? 9e9) - (a.createdAt?.seconds ?? 9e9);
+  const btn = (act, text, id = '', gold = '') => `<button type="button" class="px-btn ${gold}" data-act="${act}" data-id="${esc(id)}">${text}</button>`;
+  const closeBtn = btn('close', 'ปิด');
+
+  function renderBoard() {
+    const list = notes.filter(n => !n.done).sort((a, b) => (a.due || '9').localeCompare(b.due || '9'));
+    $('sn-board').innerHTML = list.length ? list.map(n => `<button type="button" class="sn-note" data-act="note-view" data-id="${n.id}"><b>${esc(n.title)}</b><p>${esc(n.detail)}</p><small class="${n.due < today() ? 'late' : ''}">ส่ง ${day(n.due)}${n.due < today() ? ' (เลยกำหนด)' : ''}</small></button>`).join('')
+      : '<div class="sx-item">กระดานว่าง กด "+ แปะโน้ต" เพื่อเตือนตัวเอง</div>';
+  }
+  function renderForms() {
+    const cats = [...new Set(forms.map(f => f.category))].sort();
+    $('cf-list').innerHTML = cats.length ? cats.map(c => `<div class="cf-cat">${esc(c)}</div>` + forms.filter(f => f.category === c).map(f =>
+      `<div class="cf-card"><span><b>${esc(f.name)}</b> (${f.items.length} ข้อ)</span><span class="flex gap-2 flex-wrap">${btn('check','ตรวจงาน',f.id,'gold')}${btn('form-edit','แก้ไข',f.id)}${btn('form-del','ลบ',f.id)}</span></div>`).join('')).join('')
+      : '<div class="sx-item">ยังไม่มีแบบฟอร์ม กด "+ สร้างแบบฟอร์ม"</div>';
+  }
+  function noteForm(n = {}) {
+    open(`<h3>${n.id ? 'แก้ไขโน้ต' : 'โน้ตใหม่'}</h3><form data-form="note" data-id="${n.id || ''}">
+      <label>ชื่องาน *<input name="title" required maxlength="80" value="${esc(n.title)}"></label>
+      <label>รายละเอียด *<textarea name="detail" rows="4" required>${esc(n.detail)}</textarea></label>
+      <label>กำหนดส่ง *<input type="date" name="due" required value="${esc(n.due)}"></label>
+      <div class="sx-row">${closeBtn}<button class="px-btn gold">บันทึก</button></div></form>`);
+  }
+  function viewNote(n) {
+    open(`<h3>📌 ${esc(n.title)}</h3><p class="sx-pre">${esc(n.detail)}</p><p><b>กำหนดส่ง:</b> ${day(n.due)}</p><p><b>สร้างเมื่อ:</b> ${when(n.createdAt)}</p>${n.done ? `<p><b>จบงานเมื่อ:</b> ${when(n.doneAt)}</p>` : ''}
+      <div class="sx-row">${closeBtn}${n.done ? btn('note-restore','แปะกลับบนกระดาน',n.id) : btn('note-edit','แก้ไข',n.id) + btn('note-done','✔ จบงาน',n.id,'gold')}</div>`);
+  }
+  function archive() {
+    const list = [...notes].sort(newest);
+    open(`<h3>🗄 คลังโน้ตทั้งหมด (${list.length})</h3>` + (list.map(n => `<div class="cf-card"><span><b>${esc(n.title)}</b><br><small>${n.done ? 'จบงาน ' + when(n.doneAt) : 'อยู่บนกระดาน'} | ส่ง ${day(n.due)}</small></span>${btn('note-view','ดู',n.id)}</div>`).join('') || '<p>ยังไม่มีประวัติ</p>') + `<div class="sx-row">${closeBtn}</div>`);
+  }
+  function templateForm(f = {}) {
+    const cats = [...new Set([...CATS, ...forms.map(x => x.category)])];
+    open(`<h3>${f.id ? 'แก้ไขแบบฟอร์ม' : 'สร้างแบบฟอร์มใหม่'}</h3><form data-form="template" data-id="${f.id || ''}">
+      <label>หมวดหมู่งาน *<input name="category" list="cf-cats" required value="${esc(f.category)}"></label><datalist id="cf-cats">${cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist>
+      <label>ชื่อแบบฟอร์ม *<input name="name" required value="${esc(f.name)}" placeholder="เช่น ตรวจปริมาณคอนกรีตฐานราก"></label>
+      <label>รายการตรวจ (บรรทัดละ 1 ข้อ) *<textarea name="items" rows="9" required>${esc((f.items || []).join('\n'))}</textarea></label>
+      <div class="sx-row">${closeBtn}<button class="px-btn gold">บันทึก</button></div></form>`);
+  }
+  function checkForm(f) {
+    current = { formName: f.name, category: f.category, items: [...f.items] };
+    open(`<h3>${esc(f.name)}</h3><form data-form="record">
+      <label>โครงการ / งานที่ตรวจ *<input name="project" required></label>
+      <label>วันที่ตรวจ *<input type="date" name="date" required value="${today()}"></label>
+      ${current.items.map((t, i) => `<div class="sx-item"><b>${i + 1}. ${esc(t)}</b><select name="r${i}" required aria-label="ผลการตรวจ"><option value="">-- ผลการตรวจ --</option>${RESULTS.map(r => `<option>${r}</option>`).join('')}</select><input name="m${i}" placeholder="ค่าที่ตรวจ / หมายเหตุ" aria-label="หมายเหตุ"></div>`).join('')}
+      <label>สรุปผล / ข้อสังเกต<textarea name="summary" rows="2"></textarea></label>
+      <div class="sx-row">${closeBtn}<button class="px-btn gold">บันทึกผลตรวจ</button></div></form>`);
+  }
+  function history() {
+    const list = [...records].sort(newest);
+    open(`<h3>🕘 ประวัติการตรวจ (${list.length})</h3>` + (list.map(r => `<div class="cf-card"><span><b>${esc(r.project)}</b> | ${esc(r.formName)}<br><small>${day(r.date)} โดย ${esc(r.by)} | ต้องแก้ไข ${r.answers.filter(a => a.result === RESULTS[1]).length} ข้อ</small></span>${btn('record-view','ดู',r.id)}</div>`).join('') || '<p>ยังไม่มีประวัติ</p>') + `<div class="sx-row">${closeBtn}</div>`);
+  }
+  function viewRecord(r) {
+    open(`<h3>${esc(r.formName)}</h3><p>${esc(r.category)} | ${esc(r.project)}<br>ตรวจวันที่ ${day(r.date)} โดย ${esc(r.by)}<br>บันทึกเมื่อ ${when(r.createdAt)}</p>${r.answers.map((a, i) => `<div class="sx-item"><b>${i + 1}. ${esc(a.item)}</b><br>${esc(a.result)}${a.remark ? ' : ' + esc(a.remark) : ''}</div>`).join('')}<p class="sx-pre"><b>สรุป:</b> ${esc(r.summary || '-')}</p><div class="sx-row">${btn('records','กลับ')}${closeBtn}</div>`);
+  }
+  const fail = e => alert('ทำรายการไม่สำเร็จ: ' + (e.code === 'permission-denied' ? 'ยังไม่ได้ตั้งสิทธิ์ใน Firestore Rules' : e.message));
+
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('#smartcheck-section [data-act], #sx-modal [data-act]');
+    if (!b) return;
+    if (b.dataset.act === 'close') return close();
+    if (!user) return;
+    const { act, id } = b.dataset, note = notes.find(n => n.id === id), form = forms.find(f => f.id === id);
+    try {
+      if (act === 'note-new') noteForm();
+      else if (act === 'note-archive') archive();
+      else if (act === 'note-view' && note) viewNote(note);
+      else if (act === 'note-edit' && note) noteForm(note);
+      else if (act === 'note-done') {
+        b.disabled = true; close();
+        const paper = document.querySelector(`.sn-note[data-id="${id}"]`);
+        if (paper) { paper.classList.add('pull'); await new Promise(r => setTimeout(r, 500)); }
+        await updateDoc(doc(notesCol(), id), { done: true, doneAt: serverTimestamp() }).catch(e => { renderBoard(); throw e; });
+      }
+      else if (act === 'note-restore') { close(); await updateDoc(doc(notesCol(), id), { done: false, doneAt: null }); }
+      else if (act === 'form-new') templateForm();
+      else if (act === 'form-edit' && form) templateForm(form);
+      else if (act === 'form-del' && form && confirm(`ลบแบบฟอร์ม "${form.name}" ? (ประวัติการตรวจยังอยู่)`)) await deleteDoc(doc(db, 'calc_forms', id));
+      else if (act === 'check' && form) checkForm(form);
+      else if (act === 'records') history();
+      else if (act === 'record-view') { const r = records.find(x => x.id === id); if (r) viewRecord(r); }
+    } catch (err) { fail(err); }
+  });
+
+  box.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!user) return;
+    const f = e.target, v = Object.fromEntries([...new FormData(f)].map(([k, x]) => [k, x.trim()])), id = f.dataset.id;
+    const save = f.querySelector('button:not([type])');
+    let write;
+    if (f.dataset.form === 'note') {
+      if (!v.title || !v.detail) return alert('กรุณากรอกข้อมูลให้ครบ');
+      write = () => id ? updateDoc(doc(notesCol(), id), v) : addDoc(notesCol(), { ...v, done: false, createdAt: serverTimestamp() });
+    } else if (f.dataset.form === 'template') {
+      const data = { category: v.category, name: v.name, items: v.items.split('\n').map(x => x.trim()).filter(Boolean) };
+      if (!data.category || !data.name || !data.items.length) return alert('กรุณากรอกข้อมูลให้ครบ');
+      write = () => id ? updateDoc(doc(db, 'calc_forms', id), data) : addDoc(collection(db, 'calc_forms'), data);
+    } else {
+      if (!v.project) return alert('กรุณาระบุโครงการ');
+      const data = { formName: current.formName, category: current.category, project: v.project, date: v.date, summary: v.summary, by: user.email,
+        answers: current.items.map((item, i) => ({ item, result: v['r' + i], remark: v['m' + i] })) };
+      write = () => addDoc(collection(db, 'calc_records'), { ...data, createdAt: serverTimestamp() });
+    }
+    save.disabled = true;
+    try { await write(); close(); } catch (err) { save.disabled = false; fail(err); }
+  });
+
+  onAuthStateChanged(auth, u => {
+    unsubs.forEach(f => f()); unsubs = []; user = u; notes = []; forms = []; records = []; close();
+    $('sn-board').innerHTML = $('cf-list').innerHTML = '';
+    if (!u) return;
+    const watch = (col, set, el) => unsubs.push(onSnapshot(col, s => set(s.docs.map(d => ({ id: d.id, ...d.data() }))),
+      err => { if (el) $(el).innerHTML = `<div class="sx-item">โหลดไม่ได้: ${err.code === 'permission-denied' ? 'ยังไม่ได้ตั้งสิทธิ์ใน Firestore Rules' : esc(err.message)}</div>`; }));
+    watch(notesCol(), x => { notes = x; renderBoard(); }, 'sn-board');
+    watch(collection(db, 'calc_forms'), x => { forms = x; renderForms(); }, 'cf-list');
+    watch(collection(db, 'calc_records'), x => { records = x; });
+  });
+</script>
 </body>
 </html>
